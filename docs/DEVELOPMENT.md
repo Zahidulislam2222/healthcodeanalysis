@@ -68,6 +68,7 @@ Run all of these before opening a pull request. Report any gate you could not ru
 ```bash
 # Every committed offline suite (10 suites); prints one summary line per suite
 bash scripts/run-all-tests.sh
+bash scripts/run-coverage.sh      # coverage floors: V1 toolkit 55%, total ratchet
 node --check frontend/scripts/app.mjs
 
 # Lint, types, security

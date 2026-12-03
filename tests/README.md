@@ -4,6 +4,8 @@ Committed automated suites. All suites except the two marked below run offline.
 
 **Single command:** `bash scripts/run-all-tests.sh` runs all 10 offline suites, prints one summary line per suite and exits non-zero if any fails. The two live-stack suites are listed but not run.
 
+**Coverage:** `bash scripts/run-coverage.sh` runs both builds and the offline Python suites under `coverage`. It enforces two floors: the V1 toolkit keeps its original 55%, and all measured Python (`scripts/` plus `wordpress-native/scripts/`) must stay at or above a ratchet set from the measured value (51% on 2026-12-04). Raise the ratchet when coverage improves; never lower it to pass.
+
 | File | Covers | How to run | Latest local result (4 December 2026) |
 |---|---|---|---|
 | `test_native_contracts.py`, `test_native_configuration.py`, `test_native_hardening.py` | Native build contracts, remote-Docker rejection, config ownership, secret/provider regression checks; hardening: single HSTS owner, typed trusted-proxy ranges, loopback-only Docker ports, no machine paths or retired Worker, UTF-8 build output, SHA-pinned actions, site-guide configuration | `python -m unittest discover -s tests -p "test_native_*.py"` | 18/18 pass |

@@ -87,22 +87,14 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: pip install -r requirements.txt coverage
+        run: pip install -r requirements.txt -r requirements-dev.txt coverage
 
-      - name: Run tests with coverage
-        run: |
-          coverage run tests/test_phase1.py
-          coverage run -a tests/test_phase2_4.py
-          coverage run -a tests/test_phase6.py
-          coverage run -a tests/test_e2e_swap.py
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: lts/*
 
-      - name: Coverage report
-        run: coverage report
-
-      - name: Generate coverage badge data
-        run: |
-          COVERAGE=$(coverage report --format=total)
-          echo "Coverage: ${COVERAGE}%"
+      - name: Builds and offline Python suites under coverage (two floors)
+        run: bash scripts/run-coverage.sh
 
   validate:
     name: Validate Configs
