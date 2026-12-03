@@ -50,7 +50,7 @@ The implementation includes an anonymous NGINX HTML cache, bounded cache storage
 
 ## Security pipeline activation
 
-The repository contains a separate native security workflow covering the native build, configuration/behavior contracts, lint, types, Bandit, Semgrep, PHP syntax and Gitleaks. It is manual and guarded by `HEALTHCODE_ACTIONS_ENABLED`; it has not been activated or billed by this work. Review runner availability, action licensing and account billing before enabling it. There is no paid AI-review job. Local results and the machine's mandatory edit scan remain separate evidence; a workflow definition is not a successful CI run.
+The repository contains a separate native security workflow covering the native build, configuration/behavior contracts, lint, types, Bandit, Semgrep, PHP syntax and Gitleaks. As of 4 December 2026 it is configured to run on pushes to `main` and on pull requests (public repository, standard runners), with every action pinned to a commit SHA. The `HEALTHCODE_ACTIONS_ENABLED` repository variable remains the kill switch; no green run is recorded yet. There is no paid AI-review job. Local results and the machine's mandatory edit scan remain separate evidence; a workflow definition is not a successful CI run.
 
 ## Related documentation
 

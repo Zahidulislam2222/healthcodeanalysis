@@ -40,7 +40,7 @@ These are good-faith targets for a single-maintainer project, not a contractual 
 
 - `wordpress-native/`: scoped plugin, gateway templates, build/import scripts and policy data.
 - `frontend/`: design source scripts and templates.
-- `workers/askme/`: retained Cloudflare Worker.
+- The legacy `healthcodeanalysis.pages.dev` snapshot and its deployed AskMe Worker (`/askme-proxy`). Their source was removed from the repository on 3 December 2026; both stay online only until they can be deleted.
 - `scripts/`: automation toolkit and PHP plugins (`healthcode-api-bridge.php`, `hc-auto-activate.php`, the design system).
 - `deploy/`, `docker/` and `.github/workflows/`.
 - The live demonstration site, **within the safe-harbor rules below**.

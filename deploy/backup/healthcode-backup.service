@@ -1,0 +1,12 @@
+[Unit]
+Description=HealthCode native daily backup (database + content)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/healthcode-backup.env
+ExecStart=/usr/local/sbin/healthcode-backup
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=30min

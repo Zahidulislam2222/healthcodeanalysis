@@ -18,4 +18,4 @@ bash setup.sh                          # installs WP-CLI and the plugins, activa
 
 **Do not start the tunnel** (`docker compose --profile demo-tunnel up -d cloudflared`) unless the WordPress admin is protected by an access policy such as Cloudflare Access. Otherwise a local admin is exposed to the internet.
 
-The compose file publishes ports on all host interfaces (for example `3307:3306`), and the sample passwords are weak defaults. Use it only on a trusted machine behind a firewall, or change the mappings to `127.0.0.1:…`. Never reuse the local passwords anywhere else.
+The compose file binds its ports to `127.0.0.1` only (for example `127.0.0.1:3307:3306`), so they are not reachable from other machines; `tests/test_native_hardening.py` checks this. The sample passwords are weak defaults: never reuse the local passwords anywhere else.

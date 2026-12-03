@@ -2,7 +2,7 @@
 
 **Status:** forward-looking plan. Nothing in the **Planned** phases is built or measured yet. A phase is complete only when its exit criteria have evidence (test output, monitoring data, restore records), not when code or a diagram exists.
 
-**Last reviewed:** 24 September 2026.
+**Last reviewed:** 4 December 2026.
 
 ## Where the project is today
 
@@ -11,9 +11,10 @@
 | Native Elementor Free publication | Live and verified (editor round trip, 13 browser scenarios, 21 HTTP/security checks, MFA, 141-file deployment parity). |
 | Owner visual acceptance | Pending. |
 | Capacity | Single origin, single database. Origin HTML cache implemented. **No production load test.** |
-| Availability | No external monitoring window yet. **99% is a target, not a result.** |
+| Availability | A single-location uptime probe and SLO report are written; no measurement exists yet. **99% is a target, not a result.** |
+| Backups | Daily scheduled backups on the server with 7/4/3 retention; one off-server database and archive restore verified. No automated off-site copy or encryption yet. |
 | Legal | Demonstration mode: no analytics, ads, affiliates, newsletter, public accounts or health-data collection. Operator identity not yet assigned for a commercial launch. |
-| CI | Workflows exist but are manual and guarded (`HEALTHCODE_ACTIONS_ENABLED`). |
+| CI | Workflows run on pushes to `main` and on pull requests, behind the `HEALTHCODE_ACTIONS_ENABLED` kill switch. No green run recorded yet. |
 
 ## Phase overview
 
@@ -35,19 +36,20 @@ flowchart LR
 - Tested backup and isolated restore; routing rollback; SHA256 deployment parity.
 - US/EU applicability research and demonstration feature gates.
 
-## Phase 1: Observability and the 99% SLO window (planned, next)
+## Phase 1: Observability and the 99% SLO window (started)
 
 **Goal:** know the real availability and performance of the live site.
 
 | Work item | Detail |
 |---|---|
-| External synthetic probes | At least two independent locations; check TLS validity, HTTP status and a page marker within a deadline. |
-| SLO dashboard | Rolling 30-day success ratio against the 99% target; show monitoring gaps separately. |
-| Alerting | Page on sustained probe failure; ticket on error-budget burn rate. See [INCIDENT-RESPONSE.md](INCIDENT-RESPONSE.md). |
+| External synthetic probes | At least two independent locations; check TLS validity, HTTP status and a page marker within a deadline. **Partial (4 December 2026):** `.github/workflows/uptime.yml` probes every 15 minutes from one location (GitHub-hosted runners) for HTTP 200, a page marker and exactly one HSTS header. It starts once the workflow is on the default branch. A second location is not set up. |
+| SLO dashboard | Rolling 30-day success ratio against the 99% target; show monitoring gaps separately. **Partial:** `scripts/slo_report.py` computes both from run history; no measurement exists yet. |
+| Alerting | Page on sustained probe failure; ticket on error-budget burn rate. See [INCIDENT-RESPONSE.md](INCIDENT-RESPONSE.md). **Partial:** a failed probe opens or updates an "Uptime probe failing" GitHub issue; no paging or burn-rate alert. |
 | Origin metrics | CPU, memory, PHP workers, DB connections, cache HIT ratio, p50/p95/p99 latency. |
 | Public status page | Publish incidents and maintenance honestly. |
-| Restore drill cadence | Quarterly isolated restore with timed RTO/RPO ([BACKUP-AND-DISASTER-RECOVERY.md](BACKUP-AND-DISASTER-RECOVERY.md)). |
-| Housekeeping | Remove the duplicate `Strict-Transport-Security` header observed on 24 September 2026 (it is sent twice with the same value; harmless but untidy). |
+| Restore drill cadence | Quarterly isolated restore with timed RTO/RPO ([BACKUP-AND-DISASTER-RECOVERY.md](BACKUP-AND-DISASTER-RECOVERY.md)). **Partial:** daily scheduled backups; one off-server restore of the database and content archive (database restore about 13 seconds). No timed full-runtime drill yet. |
+| Off-site backups | Automated off-site copy with encrypted off-server copies. Needs a paid or owner-provided storage target. |
+| Housekeeping | **Done (4 December 2026):** the duplicate `Strict-Transport-Security` header observed on 24 September 2026 is fixed. Caddy is the single owner; verified once per response on HTML, static assets and login. |
 
 **Exit criteria:** 30 consecutive days of external probe data; the measured SLI is published whether or not it meets 99%; one timed restore drill recorded.
 
@@ -108,21 +110,23 @@ Each item stays **off** until its gate in [legal/COMPLIANCE-REGISTER.md](legal/C
 6. Public accounts: authorization tests, recovery, deletion/export, abuse controls.
 7. Any health-data collection or AI model integration: regulatory qualification (HIPAA, FTC HBNR, state health-data laws, GDPR Art. 9, EU AI Act, MDR/FDA), a DPIA and contracts.
 
-## Track Q: Quality and CI (planned)
+## Track Q: Quality and CI (partly done)
 
 | Item | Detail |
 |---|---|
-| Activate CI | Set `HEALTHCODE_ACTIONS_ENABLED=true` after reviewing runner minutes and billing; run the security workflow on every pull request. |
-| Pin actions by SHA | Replace version tags with commit SHAs for supply-chain integrity. |
-| Node runtime | CI pins Node 20, which has reached end of life; move to the current LTS line. |
-| Fix the AskMe test harness | `workers/askme/test/content-search.test.mjs` fails under plain Node because the JSON import lacks `with { type: "json" }` and the generated index is not committed. See [DEFECT-LOG.md](../DEFECT-LOG.md). |
-| Legacy lint debt | Eight Ruff findings remain in unchanged legacy scripts. |
-| Machine-specific paths | `scripts/publish-static-site.ps1` and `scripts/export-healthcode-pages.ps1` contain absolute local paths; move them to configuration. |
-| AskMe / legacy snapshot | Decide: decommission `healthcodeanalysis.pages.dev` and the AskMe Worker, or restrict CORS and add rate limiting. It is currently public. |
-| Trusted proxy config | Move the production `trusted_proxy_cidrs` value into the typed environment and `.env.example`. |
-| Docker port binding | `docker/docker-compose.yml` publishes local database/admin ports on all interfaces; bind them to `127.0.0.1`. |
+| Activate CI | **Partly done:** CI and the native security gates run on pushes to `main` and on pull requests (public repository, standard runners), still behind `HEALTHCODE_ACTIONS_ENABLED` as a kill switch. Open: a recorded green run. |
+| Pin actions by SHA | **Done:** all actions are pinned to commit SHAs. |
+| Node runtime | **Done:** CI uses the current Node LTS (`lts/*`). |
+| Fix the AskMe test harness | **Closed:** the Worker source and its test were removed on 3 December 2026. See [DEFECT-LOG.md](../DEFECT-LOG.md). |
+| Legacy lint debt | **Done:** the eight legacy Ruff findings are fixed. |
+| Machine-specific paths | **Done:** `scripts/publish-static-site.ps1` and `scripts/export-healthcode-pages.ps1` were removed. |
+| AskMe / legacy snapshot | **Decided: decommission. Partial:** the Worker source and CI deploy job were removed on 3 December 2026. The deployed Worker and `healthcodeanalysis.pages.dev` stay online until the owner re-authenticates Cloudflare and deletes them. |
+| Trusted proxy config | **Done:** `TRUSTED_PROXY_CIDRS` in the typed deployment environment (`wordpress-native/.env.example`); only private or loopback ranges no broader than /8 (IPv4) or /48 (IPv6) are accepted. |
+| Docker port binding | **Done:** `docker/docker-compose.yml` ports bind to `127.0.0.1` only. |
 | Accessibility audit | Manual screen-reader and physical-device review against WCAG 2.2 AA. |
-| Resume Dependabot | Dependabot is paused (`open-pull-requests-limit: 0`); resume once CI can validate update pull requests. |
+| Resume Dependabot | Dependabot is paused (`open-pull-requests-limit: 0`); resume once CI has run green and can validate update pull requests. |
+| Elementor lazy-load script and CSP | **Deferred:** Elementor prints an inline lazy-load script that the hash-based CSP blocks. No measured effect on the homepage (no backgrounds suppressed), but it logs a console CSP error. |
+| Site guide evaluation | Held-out first-run rates are regression floors, not quality claims. After any pattern tuning, write a fresh held-out set rather than tuning against the existing one. |
 
 ## Change control
 

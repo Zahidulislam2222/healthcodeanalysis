@@ -1,20 +1,22 @@
 # Backup and disaster recovery
 
-**Status:** backup and isolated restore are **verified** for the current release. Scheduled automated backups, off-site retention policy enforcement and timed RTO/RPO drills are **planned** (roadmap Phase 1).
+**Status (4 December 2026):** a **daily scheduled backup** runs on the server, and a restore of one of its backups into an isolated database container is **verified** (database and content archive only). Automated off-site copies, encryption of off-server copies and timed full-runtime RTO/RPO drills are **planned** (roadmap Phase 1).
 
 ## 1. What must be recoverable
 
 | Data | Source of truth | Backup method |
 |---|---|---|
 | Application code and configuration | Git repository | Git history on GitHub plus local clones. |
-| Page content, layouts, users, settings | WordPress database | SQL dump taken with authoring writes stopped. |
-| Uploads and media | WordPress content volume | Archive of the content volume. |
+| Page content, layouts, users, settings | WordPress database | Daily SQL dump taken inside the database container as its root account; the credential stays in the container. Also taken before deploys. |
+| Uploads and media | WordPress content volume | Daily `wp-content` archive of the content volume (the release-owned plugin is excluded; it is rebuilt from Git). |
 | Release artifacts | Versioned release directory | 141-file SHA256 manifest; the prior release is retained on the host. |
 | Routing configuration | Project-scoped Caddy site file | Previous version retained; automatic restore on failed activation. |
 | Secrets | Private credential store (not Git) | Kept in the private recovery record; rotated after incidents. |
 
 ## 2. Evidence to date
 
+- **Daily backup timer (4 December 2026):** `deploy/backup/` installs a systemd service and timer on the server. Each run takes the database dump and the content archive, verifies both, records `SHA256SUMS`, and keeps 7 daily, 4 weekly and 3 monthly copies. The first run succeeded in about 28 seconds.
+- **Off-server restore (4 December 2026):** that backup was copied off the server to the owner's machine and restored into an isolated MySQL container: 68 published pages and 156 valid Elementor layouts; the content archive was readable. The database restore took about 13 seconds. Scope limit: database and archive only, not a full runtime drill.
 - A fresh SQL + content snapshot was restored on a separate isolated server runtime: 68 published pages and 156 valid Elementor layouts; public interactions, film, MFA and the native editor worked on the restored copy.
 - The production transition saved a database backup before applying the prepared export.
 - Routing rollback to the retained static release is built into activation.
@@ -33,10 +35,10 @@ These are proposals. They become commitments only after two consecutive timed dr
 
 ## 4. Backup policy (target state)
 
-- **3-2-1:** three copies, two media types, one off-site and access-separated from the production host.
-- **Frequency:** daily database dump; content volume daily or after each publish; before every deploy or plugin update.
-- **Retention:** 7 daily, 4 weekly, 3 monthly.
-- **Integrity:** checksum every archive; encrypt off-site copies; restrict access to named operators.
+- **3-2-1:** three copies, two media types, one off-site and access-separated from the production host. **Not yet in place:** copies off the server are manual; an automated off-site target needs a paid or owner-provided storage target.
+- **Frequency:** daily database dump; content volume daily or after each publish; before every deploy or plugin update. **In place:** daily database dump and content archive.
+- **Retention:** 7 daily, 4 weekly, 3 monthly. **In place** on the server.
+- **Integrity:** checksum every archive; encrypt off-site copies; restrict access to named operators. **In place:** verification and `SHA256SUMS`. **Not yet in place:** encryption of off-server copies.
 - **Privacy:** backups contain administrator account data. Apply the same retention and deletion rules as the live system.
 
 ## 5. Restore procedure (summary)

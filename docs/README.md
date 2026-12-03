@@ -27,8 +27,8 @@ Every document here separates what is **Live/Verified** from what is **Planned**
 
 | Document | Contents |
 |---|---|
-| [OPERATIONS-RUNBOOK.md](OPERATIONS-RUNBOOK.md) | Deploy, rollback, cache, maintenance, secret rotation, monitoring |
-| [BACKUP-AND-DISASTER-RECOVERY.md](BACKUP-AND-DISASTER-RECOVERY.md) | What is backed up, restore evidence, RPO/RTO, drills |
+| [OPERATIONS-RUNBOOK.md](OPERATIONS-RUNBOOK.md) | Deploy, rollback, cache, maintenance, secret rotation, monitoring and the uptime probe |
+| [BACKUP-AND-DISASTER-RECOVERY.md](BACKUP-AND-DISASTER-RECOVERY.md) | What is backed up, the daily backup timer, restore evidence, RPO/RTO, drills |
 | [INCIDENT-RESPONSE.md](INCIDENT-RESPONSE.md) | Severity levels, response flow, breach-notification decision tree, post-incident review |
 
 ## Legal and compliance
@@ -48,7 +48,7 @@ Every document here separates what is **Live/Verified** from what is **Planned**
 
 - [`wordpress-native/`](../wordpress-native/README.md): native implementation, with its [acceptance criteria](../wordpress-native/ACCEPTANCE.md), [verification record](../wordpress-native/docs/VERIFICATION.md) and [US/EU research](../wordpress-native/docs/US-EU-RESEARCH.md)
 - [`frontend/`](../frontend/README.md): design source, with [design notes](../frontend/DESIGN.md) and [validation](../frontend/VALIDATION.md)
-- [`workers/askme/`](../workers/askme/README.md) · [`scripts/`](../scripts/README.md) · [`tests/`](../tests/README.md) · [`docker/`](../docker/README.md) · [`deploy/shared-vps/`](../deploy/shared-vps/README.md)
+- [`scripts/`](../scripts/README.md) · [`tests/`](../tests/README.md) · [`docker/`](../docker/README.md) · [`deploy/shared-vps/`](../deploy/shared-vps/README.md)
 
 ## Project records
 

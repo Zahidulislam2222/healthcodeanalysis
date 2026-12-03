@@ -1,4 +1,5 @@
 """Bounded loopback-only HTTP smoke measurement; never a production capacity claim."""
+
 from __future__ import annotations
 
 import argparse
@@ -33,7 +34,12 @@ class SmokePlan:
         plan = cls(**json.loads(path.read_text(encoding="utf-8")))
         if not 1 <= plan.requests <= plan.maximum_requests or not 1 <= plan.concurrency <= plan.maximum_concurrency:
             raise ValueError("Smoke request/concurrency limits exceeded")
-        if plan.timeout_seconds <= 0 or plan.pause_seconds < 0 or not plan.path.startswith("/") or plan.path.startswith("//"):
+        if (
+            plan.timeout_seconds <= 0
+            or plan.pause_seconds < 0
+            or not plan.path.startswith("/")
+            or plan.path.startswith("//")
+        ):
             raise ValueError("Invalid smoke timing or relative path")
         return plan
 

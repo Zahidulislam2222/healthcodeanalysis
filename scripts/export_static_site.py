@@ -13,9 +13,9 @@ from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
-from urllib.error import HTTPError, URLError
-from urllib.parse import quote, unquote, urljoin, urlparse
-from urllib.request import Request, urlopen
+from urllib.parse import quote, unquote, urljoin, urlparse, urlsplit
+
+import requests
 
 DEFAULT_SOURCE = "http://127.0.0.1:8889"
 DEFAULT_PUBLIC = "https://healthcodeanalysis.pages.dev"
@@ -32,12 +32,14 @@ class ExportError(RuntimeError):
 
 
 def fetch_bytes(url: str, timeout: int = 60) -> tuple[bytes, str]:
-    request = Request(url, headers={"User-Agent": "HealthCodeStaticPublisher/1.0"})
+    if urlsplit(url).scheme not in {"http", "https"}:
+        raise ExportError(f"Refusing non-HTTP source: {url}")
     try:
-        with urlopen(request, timeout=timeout) as response:
-            return response.read(), response.headers.get("Content-Type", "")
-    except (HTTPError, URLError, TimeoutError) as exc:
+        response = requests.get(url, headers={"User-Agent": "HealthCodeStaticPublisher/1.0"}, timeout=timeout)
+        response.raise_for_status()
+    except requests.RequestException as exc:
         raise ExportError(f"Failed to fetch {url}: {exc}") from exc
+    return response.content, response.headers.get("Content-Type", "")
 
 
 def fetch_json(url: str) -> Any:
@@ -112,7 +114,7 @@ def prefer_elementor_login_popup(document: str) -> str:
     legacy_script = document[script_start:script_end]
     if "openCustomPopup" not in legacy_script:
         raise ExportError("Legacy login popup script was not found after its markup")
-    return document[:popup_start] + document[script_end + len("</script>"):]
+    return document[:popup_start] + document[script_end + len("</script>") :]
 
 
 class AssetCollector(HTMLParser):
@@ -233,9 +235,7 @@ class StaticExporter:
         )
         if self.chatbot_index:
             self.chatbot_index.parent.mkdir(parents=True, exist_ok=True)
-            self.chatbot_index.write_text(
-                json.dumps(index, ensure_ascii=True, separators=(",", ":")), encoding="utf-8"
-            )
+            self.chatbot_index.write_text(json.dumps(index, ensure_ascii=True, separators=(",", ":")), encoding="utf-8")
         self.validate_public_bundle()
         return {
             "pages": len(pages),
@@ -247,7 +247,7 @@ class StaticExporter:
 
     def copy_assets(self, urls: set[str]) -> int:
         copied = 0
-        pending = list(sorted(urls))
+        pending = sorted(urls)
         visited: set[str] = set()
         while pending:
             raw_url = pending.pop(0)
@@ -336,7 +336,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--chatbot-index",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "workers" / "askme" / "content-index.json",
+        default=None,
+        help="Where to write the retrieval content index (default: <output>/content-index.json). The AskMe Worker source left this repository on 2026-12-03; see docs/ROADMAP.md for its deployed status.",
     )
     parser.add_argument("--clean", action="store_true", help="Remove generated HTML routes before exporting")
     return parser.parse_args()

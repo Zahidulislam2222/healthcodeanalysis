@@ -16,7 +16,7 @@ Routine procedures for the live native publication. Host names, credentials, key
 |---|---|---|
 | 1 | Write acceptance criteria for the change. | Pull request description. |
 | 2 | Drift check: compare the live files and editable content with local. | Hash list / diff. |
-| 3 | Build locally: `python wordpress-native/scripts/build_native.py`. | Build output (page count, zero HTML widgets). |
+| 3 | Build locally: `python wordpress-native/scripts/build_native.py --environment <deployment env file>` (production builds must pass the deployment environment file; see section 4). | Build output (page count, zero HTML widgets). |
 | 4 | Run the gates (see [DEVELOPMENT.md](DEVELOPMENT.md#quality-gates)). | Test/lint/type/security output. |
 | 5 | Import into the **local** stack with `wordpress-native/scripts/import_local.py` (refuses remote Docker endpoints). | Import log. |
 | 6 | Browser and HTTP checks locally. | Scenario results. |
@@ -41,7 +41,7 @@ Rolling back routing and recovering WordPress content are **separate** operation
 
 - Public cache lifetime: 30 s plus 30 s stale-while-revalidate (`wordpress-native/data/publishing-policy.json`).
 - Gateway cache settings: `wordpress-native/data/delivery.json`.
-- **Deployment parameter:** the committed `trusted_proxy_cidrs` is empty, which suits local builds. Production must supply the trusted host-gateway network at render time, or the login limiter keys on the proxy's address instead of the real client. That value is kept in the private deployment record; moving it into the typed environment and `.env.example` is tracked in the roadmap.
+- **Deployment variable:** trusted proxy networks come from `TRUSTED_PROXY_CIDRS` in the deployment environment file (documented in `wordpress-native/.env.example`; empty for local builds). Production builds must use `python wordpress-native/scripts/build_native.py --environment <deployment env file>`, or the login limiter keys on the proxy's address instead of the real client. Only private or loopback ranges no broader than /8 (IPv4) or /48 (IPv6) are accepted; broader or public ranges are rejected at build time.
 - After any layout import or CSS-affecting change: regenerate Elementor CSS and restart/invalidate the gateway cache in the same maintenance window. Mismatched markup and CSS show up as a broken layout.
 - Verify with response headers: an anonymous second request should be a HIT; cookie, query-string or authorization requests should be BYPASS.
 
@@ -54,6 +54,7 @@ Rolling back routing and recovering WordPress content are **separate** operation
 | PHP / database image updates | Quarterly | Pin image digests; re-run the full checks. |
 | Review administrator accounts | Quarterly | Remove unused accounts; confirm MFA on all privileged users. |
 | Core checksum verification | Monthly | `wp core verify-checksums` through the tools-profile CLI container. |
+| Backups | Daily, automatic | systemd timer from `deploy/backup/`; see [BACKUP-AND-DISASTER-RECOVERY.md](BACKUP-AND-DISASTER-RECOVERY.md). Off-site copies are manual until an automated target exists. |
 
 ## 6. Secret rotation
 
@@ -65,7 +66,11 @@ Rolling back routing and recovering WordPress content are **separate** operation
 
 After rotation, update the environment/secret store, redeploy, verify, and record the rotation date (not the value) in the private record.
 
-## 7. Monitoring (target state, roadmap Phase 1)
+## 7. Monitoring (roadmap Phase 1)
+
+**Current (4 December 2026):** `.github/workflows/uptime.yml` probes the public homepage every 15 minutes from GitHub-hosted runners (one location). A probe passes on HTTP 200, a page marker and exactly one `Strict-Transport-Security` header; a failure opens or updates an "Uptime probe failing" issue. `scripts/slo_report.py` computes the 30-day success ratio from run history and reports monitoring gaps separately. The probe starts only once the workflow is on the default branch and the `HEALTHCODE_ACTIONS_ENABLED` variable is on, so **no SLO measurement exists yet**. A second probe location is not set up.
+
+**Target state:**
 
 | Signal | Alert condition |
 |---|---|
@@ -78,6 +83,6 @@ After rotation, update the environment/secret store, redeploy, verify, and recor
 
 ## 8. Retained components
 
-- **AskMe Worker:** not used by the native site, but still publicly reachable through the legacy `healthcodeanalysis.pages.dev` snapshot (`/askme-proxy`). Decide whether to decommission it (and the snapshot) or harden it. Before keeping it: restrict CORS, add rate limiting, fix the test harness, regenerate the content index. Secrets are set with `npx wrangler secret put`.
+- **AskMe Worker (being decommissioned):** the source and CI deploy job were removed from the repository on 3 December 2026. The deployed Worker and the legacy `healthcodeanalysis.pages.dev` snapshot (`/askme-proxy`) stay online until the owner re-authenticates Cloudflare and deletes them. Until then, Google Dialogflow remains a service provider for the legacy snapshot only.
 - **Automation toolkit / legacy REST bridge:** requires application passwords, which the native runtime deliberately disables. Treat any reuse as a new activation with its own review.
-- **GitHub Actions:** manual and guarded by the `HEALTHCODE_ACTIONS_ENABLED` repository variable. Review billing before enabling.
+- **GitHub Actions:** CI and the native security gates run on pushes to `main` and on pull requests (public repository, standard runners); the uptime probe runs on a schedule. Every job stays behind the `HEALTHCODE_ACTIONS_ENABLED` repository variable, which is the kill switch. Dependabot stays paused until CI has run green.

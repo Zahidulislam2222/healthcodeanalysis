@@ -23,15 +23,18 @@ flowchart LR
 |---|---|---|---|
 | Native WordPress runtime | **Live** | `wordpress-native/compose.yaml`, `wordpress-native/plugin/` | Serves the publication; editors author in Elementor Free. |
 | NGINX gateway | **Live** | `wordpress-native/templates/nginx.conf.j2`, `wordpress-native/data/delivery.json` | Anonymous HTML cache, private bypass, login rate limit, denial of hidden/backup/config paths. |
-| Host TLS router (Caddy) | **Live** | `wordpress-native/templates/site.caddy.j2` | Terminates origin TLS for the project hostname only. |
+| Host TLS router (Caddy) | **Live** | `wordpress-native/templates/site.caddy.j2` | Terminates origin TLS for the project hostname only; the single owner of the `Strict-Transport-Security` header. |
 | Cloudflare proxy | **Live** | External service | Public TLS, DDoS mitigation, connection-level protection. HTML is **not** edge-cached today. |
+| Site guide ("Ask the library") | **Live** | `frontend/scripts/assistant.mjs`, `frontend/site.config.json` (`client.assistant`) | Deterministic, browser-only matching of the visitor's words against pages published on the site; links to them. No language model or external service. |
+| Daily backup timer | **Live** | `deploy/backup/` | systemd timer on the server: database dump and content archive, verified, checksummed, 7 daily / 4 weekly / 3 monthly. Copies stay on the same host unless copied off manually. |
+| Uptime probe | **Written, not yet measuring** | `.github/workflows/uptime.yml`, `scripts/slo_report.py` | One-location synthetic probe every 15 minutes from GitHub-hosted runners; starts only once the workflow is on the default branch. |
 | Neural Frontier static frontend | **Retained** (design source + rollback) | `frontend/`, `scripts/build_frontend.py` | Original approved design; source of the native migration; rollback target. |
 | Static rollback container | **Retained** | `deploy/shared-vps/` | Read-only, non-root NGINX container that served the static release. |
-| Legacy static snapshot | **Retained** (still publicly reachable) | `scripts/export_static_site.py`, `scripts/publish-static-site.ps1` | An older WordPress export from the automation phase ("MediCare Plus" demo customer) on Cloudflare Pages. It is not the current publication and is not updated by the native release. |
-| AskMe Worker | **Retained, still public**: not used by the native site, but still publicly reachable through the legacy `healthcodeanalysis.pages.dev` snapshot (`/askme-proxy`) | `workers/askme/` | Cloudflare Worker retrieval chatbot over a bundled public content index. |
+| Legacy static snapshot | **Pending deletion** (still publicly reachable) | `scripts/export_static_site.py` (the Pages publishing wrappers were removed) | An older WordPress export from the automation phase ("MediCare Plus" demo customer) on Cloudflare Pages. It is not the current publication and is not updated by the native release. It stays online until the owner can delete it in Cloudflare. |
+| AskMe Worker | **Being decommissioned**: source and CI deploy job removed from the repository on 3 December 2026; the deployed Worker is still reachable through the legacy `healthcodeanalysis.pages.dev` snapshot (`/askme-proxy`) until it can be deleted. Never used by the native site | None (removed) | Cloudflare Worker retrieval chatbot over a bundled public content index; greetings sent to Google Dialogflow. |
 | Automation toolkit | **Retained** | `scripts/`, `configs/`, `tests/` | Customer config → validated plan → Elementor content/media/SEO swap via the WordPress REST API. |
 | Local development stack | **Retained** | `docker/` | Original local WordPress stack for the automation toolkit. |
-| Edge HTML cache, redundant origins, DB HA, external monitoring | **Planned** | [ROADMAP.md](ROADMAP.md) | Needed for the 10k–1M reader and 99% availability targets. |
+| Edge HTML cache, redundant origins, DB HA, multi-location monitoring, origin metrics, off-site backup copies | **Planned** | [ROADMAP.md](ROADMAP.md) | Needed for the 10k–1M reader and 99% availability targets. |
 
 ## 2. Frontend
 
@@ -44,7 +47,8 @@ Browser behavior (both variants):
 
 | Feature | Where it runs | Data leaving the browser |
 |---|---|---|
-| Library search / "Ask the library" | Browser, over a downloaded public index | None beyond fetching the public index. |
+| Library search | Browser, over a downloaded public index | None beyond fetching the public index. |
+| "Ask the library" site guide | Browser, deterministic matching over the site's published pages; no language model | None beyond fetching the public index. Links are same-origin only and answers are rendered as text. |
 | Reading list | Browser `localStorage` (one key) | None. |
 | BMI, eGFR, AF score, PICO worksheet, prompt studio, image workbench | Browser | None intentionally sent; image processing is local. |
 | Hero film | Browser video with HTTP range requests | Standard media requests; skipped on reduced motion / narrow screens. |
@@ -53,13 +57,13 @@ Browser behavior (both variants):
 
 | Layer | Implementation | Key properties |
 |---|---|---|
-| Gateway | NGINX (non-root, read-only, capabilities dropped, loopback-bound) | 30 s public cache + 30 s stale-while-revalidate; cache lock; bounded cache (128 MB); login limited to 10 req/min per real client (requires the production `trusted_proxy_cidrs` deployment parameter; see the runbook); config/hidden/backup paths denied; uploaded PHP never executed. |
+| Gateway | NGINX (non-root, read-only, capabilities dropped, loopback-bound) | 30 s public cache + 30 s stale-while-revalidate; cache lock; bounded cache (128 MB); login limited to 10 req/min per real client (requires the production `TRUSTED_PROXY_CIDRS` deployment variable; see the runbook); config/hidden/backup paths denied; uploaded PHP never executed. |
 | Application | WordPress + Elementor Free + ACF + Two Factor + Ultimate Addons header/footer builder | Application passwords, XML-RPC, comments/pings, author enumeration and file editing disabled; unauthenticated REST user listing rejected. |
 | Database | MySQL-compatible database (image pinned via environment) on an internal-only Docker network | Not publicly reachable; readiness requires an authenticated TCP query. |
 | Resource bounds | Compose CPU/memory limits per service | Protect the shared host; **do not** provide horizontal scaling. |
 | Configuration | Typed loader `wordpress-native/scripts/native_settings.py`, `.env.example`, `wordpress-native/data/*.json` | No credentials in source; feature flags and policy in data files. |
 
-The retained **AskMe Worker** (`workers/askme/src/index.js`) accepts `POST` (and `OPTIONS` for CORS preflight), answers content questions from a bundled public index, uses Dialogflow ES solely for greetings/chit-chat, and holds its Google service-account key in Cloudflare secrets. It is not in the native reader path, but it is still publicly reachable through the legacy `healthcodeanalysis.pages.dev` snapshot (`/askme-proxy`), and greetings are sent to Google Dialogflow.
+The **AskMe Worker** source and its CI deploy job were removed from the repository on 3 December 2026 (owner decision to decommission). The native site never used it. The deployed Worker is still publicly reachable through the legacy `healthcodeanalysis.pages.dev` snapshot (`/askme-proxy`), where greetings are sent to Google Dialogflow, until the owner can delete the Worker and the snapshot in Cloudflare.
 
 ## 4. State ownership
 
@@ -81,7 +85,7 @@ The retained **AskMe Worker** (`workers/askme/src/index.js`) accepts `POST` (and
 
 ## 6. Deployment topology
 
-The live site is a single origin on a shared virtual server, fronted by Cloudflare. The static release it replaced is kept on the same host for routing rollback. There is **one** origin and **one** database instance: this is a single point of failure, which is why availability is a target and not a measured claim. See [ROADMAP.md](ROADMAP.md) phases 2–4 for the path to redundancy.
+The live site is a single origin on a shared virtual server, fronted by Cloudflare. The static release it replaced is kept on the same host for routing rollback. A daily backup timer writes to the same host; copies off the server are manual for now. There is **one** origin and **one** database instance: this is a single point of failure, which is why availability is a target and not a measured claim. See [ROADMAP.md](ROADMAP.md) phases 2–4 for the path to redundancy.
 
 Deployment follows a local-first procedure described in [OPERATIONS-RUNBOOK.md](OPERATIONS-RUNBOOK.md): drift check → local build and verification → backup → restore into an isolated runtime → routing activation with automatic rollback → SHA256 parity check.
 

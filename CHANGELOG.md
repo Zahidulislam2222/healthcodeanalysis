@@ -22,6 +22,33 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Security
 - `out.txt` (local scratch output) is now git-ignored to prevent committing private correspondence.
 
+## 2026-12-04: Site guide, monitoring, backups and AskMe removal
+
+### Added
+- "Ask the library" site guide on the native site: deterministic, runs in the visitor's browser, no language model or external service; links only to pages published on the site and always shows an emergency line (911 US / 112 EU / 988 US). Emergency and personal-medical patterns are best-effort. Development and held-out evaluation sets in `frontend/tests/`; held-out first-run rates are recorded as regression floors, not quality claims. Disable switch: `client.assistant.enabled` in `frontend/site.config.json`.
+- Uptime probe workflow (`.github/workflows/uptime.yml`): every 15 minutes from GitHub-hosted runners (one location), checking HTTP 200, a page marker and exactly one HSTS header; opens or updates an "Uptime probe failing" issue on failure. `scripts/slo_report.py` computes the 30-day success ratio and reports monitoring gaps separately. No measurement exists yet.
+- Daily VPS backup timer (`deploy/backup/`): database dump and content archive, verified, with `SHA256SUMS` and 7 daily / 4 weekly / 3 monthly retention. First run succeeded; an off-server copy was restored in an isolated database container (68 published pages, 156 valid Elementor layouts).
+- Single offline test command: `bash scripts/run-all-tests.sh` (10 suites).
+- Regression tests `tests/test_native_hardening.py` and `tests/test_slo_report.py`.
+
+### Changed
+- CI workflows run on pushes to `main` and on pull requests, still behind the `HEALTHCODE_ACTIONS_ENABLED` kill switch. All actions pinned to commit SHAs; Node uses the current LTS (`lts/*`). Dependabot stays paused until CI has run green.
+- Pre-commit now runs Gitleaks (staged), Bandit and Semgrep (through a local bridge when installed; CI runs Semgrep).
+- Trusted proxy networks moved to the typed deployment variable `TRUSTED_PROXY_CIDRS` (`wordpress-native/.env.example`); production builds pass `--environment <deployment env file>` to `build_native.py`. Only private or loopback ranges no broader than /8 (IPv4) or /48 (IPv6) are accepted.
+- Local `docker/docker-compose.yml` ports bind to `127.0.0.1` only.
+- The demo WordPress copy on a separate free-tier VM was decommissioned after a verified backup.
+
+### Removed
+- AskMe Cloudflare Worker source and its CI deploy job (3 December 2026, owner decision to decommission). The deployed Worker and the legacy `healthcodeanalysis.pages.dev` snapshot remain online until they can be deleted.
+- `scripts/publish-static-site.ps1` and `scripts/export-healthcode-pages.ps1` (Pages publishing wrappers with machine-specific paths).
+
+### Fixed
+- Duplicate `Strict-Transport-Security` header: the TLS edge (Caddy) is now the single owner. Deployed and verified once per response on HTML, static assets and login.
+- The eight legacy Ruff findings.
+
+### Known issues
+- Elementor prints an inline lazy-load script that the hash-based CSP blocks. No measured effect on the homepage, but it logs a console CSP error. Deferred.
+
 ## 2026-09-14: Native Elementor release
 
 ### Added

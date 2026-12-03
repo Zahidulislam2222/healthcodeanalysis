@@ -38,8 +38,6 @@ This repository's own source code is released under the [MIT License](LICENSE). 
 
 ## JavaScript tooling
 
-| Package | Licence |
-|---|---|
-| wrangler (dev dependency of `workers/askme`) | MIT OR Apache-2.0 |
+No JavaScript packages are installed. The only one, wrangler (MIT OR Apache-2.0), was a dev dependency of the AskMe Worker, whose source was removed from the repository on 3 December 2026. The frontend tests use Node's built-in test runner.
 
 Licence information was compiled from each project's published licence at the time of writing. The licence text shipped with each component is authoritative. Open an issue if an attribution is missing or wrong.

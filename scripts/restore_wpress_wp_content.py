@@ -1,11 +1,11 @@
 from __future__ import annotations
 
+import tempfile
 from pathlib import Path
-
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "healthcodeanalysis-com-20260408-134414-6x2yr0zixkut.wpress"
-TARGET = Path("/tmp/hca-wp-content/wp-content")
+TARGET = Path(tempfile.gettempdir()) / "hca-wp-content" / "wp-content"
 HEADER_SIZE = 4377
 
 

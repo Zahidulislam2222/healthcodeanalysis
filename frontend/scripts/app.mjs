@@ -1,5 +1,9 @@
 import {initFrontier} from './frontier.mjs';
 import {calculate, searchLibrary} from './calculations.mjs';
+import {buildKnowledge, isSitePath, respond} from './assistant.mjs';
+
+// Same-origin navigation only: pattern check plus the browser's own URL resolution.
+const sameOrigin = route => isSitePath(route) && new URL(route, location.origin).origin === location.origin;
 
 const {client: config, labels, tools} = JSON.parse(document.querySelector('#frontend-config').textContent);
 const one = (selector, root = document) => root.querySelector(selector);
@@ -125,7 +129,7 @@ all('[data-library-search]').forEach(input => input.addEventListener('input', as
     const matches = searchLibrary(items, query, config.search_limit);
     if (!matches.length) note(labels.search_empty);
     for (const item of matches) {
-      if (!item.route.startsWith('/') || item.route.startsWith('//')) continue;
+      if (!sameOrigin(item.route)) continue;
       const link = document.createElement('a'); link.href = item.route;
       const category = document.createElement('small'); category.textContent = `${item.category} · ${item.minutes} min read`;
       const title = document.createElement('strong'); title.textContent = item.title;
@@ -133,6 +137,55 @@ all('[data-library-search]').forEach(input => input.addEventListener('input', as
     }
   } catch { if (query === input.value.trim()) { results.replaceChildren(); note(labels.assistant_error); } }
 }));
+
+// Grounded site guide: deterministic matching over published pages only (see assistant.mjs).
+const assistantPolicy = config.assistant;
+all('[data-assistant]').forEach(form => {
+  const dialog = form.closest('dialog');
+  const log = one('.assistant-log', dialog);
+  const input = one('[data-assistant-input]', form);
+  let turns = 0;
+  let conversation = 0; // bumped by Start over so a late answer cannot land in the new conversation
+  let knowledgePromise;
+  const knowledge = () => (knowledgePromise ??= library().then(items => buildKnowledge(items, assistantPolicy))
+    .catch(error => { knowledgePromise = null; throw error; }));
+  const note = message => { const p = document.createElement('p'); p.className = 'muted'; p.textContent = message; log.replaceChildren(p); };
+  function addTurn(role, text, sources = []) {
+    const turn = document.createElement('div'); turn.className = 'assistant-turn'; turn.dataset.role = role;
+    const who = document.createElement('small'); who.textContent = role === 'user' ? labels.assistant_you : labels.assistant_guide;
+    const body = document.createElement('p'); body.textContent = text;
+    turn.append(who, body);
+    for (const source of sources) {
+      if (!sameOrigin(source.route)) continue;
+      const link = document.createElement('a'); link.href = source.route;
+      const meta = document.createElement('small'); meta.textContent = source.meta;
+      const title = document.createElement('strong'); title.textContent = source.title;
+      link.append(meta, title); turn.append(link);
+    }
+    log.append(turn); turn.scrollIntoView({block: 'nearest'});
+  }
+  if (!assistantPolicy?.enabled) {
+    form.hidden = true; note(labels.assistant_disabled);
+    all('[data-open="library-dialog"]').forEach(button => { button.hidden = true; });
+    return;
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const query = input.value.trim();
+    if (!query) return;
+    if (turns >= assistantPolicy.max_turns) { addTurn('guide', labels.assistant_limit); return; }
+    if (turns === 0) log.replaceChildren();
+    turns += 1; addTurn('user', query); input.value = '';
+    const asked = conversation;
+    try {
+      const result = respond(query, await knowledge(), assistantPolicy, labels);
+      if (asked === conversation) addTurn('guide', result.message, result.sources);
+    } catch { if (asked === conversation) addTurn('guide', labels.assistant_error); }
+  });
+  one('[data-assistant-clear]', form).addEventListener('click', () => {
+    conversation += 1; turns = 0; note(labels.assistant_intro); input.value = ''; input.focus();
+  });
+});
 
 all('[data-tool]').forEach(form => {
   let imageUrl;

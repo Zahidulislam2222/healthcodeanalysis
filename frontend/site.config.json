@@ -40,6 +40,408 @@
       "minimum_height": 650,
       "reveal_duration": 700,
       "reveal_distance": 24
+    },
+    "assistant": {
+      "enabled": true,
+      "max_query_chars": 300,
+      "max_turns": 20,
+      "result_limit": 3,
+      "min_score": 2,
+      "min_coverage": 0.4,
+      "contact_route": "/contact/",
+      "weights": {
+        "title": 3,
+        "category": 2,
+        "keywords": 3,
+        "excerpt": 1,
+        "page_bonus": 1.5
+      },
+      "stopwords": [
+        "a",
+        "an",
+        "the",
+        "and",
+        "or",
+        "of",
+        "to",
+        "in",
+        "on",
+        "for",
+        "with",
+        "about",
+        "is",
+        "are",
+        "was",
+        "be",
+        "do",
+        "does",
+        "did",
+        "you",
+        "your",
+        "me",
+        "my",
+        "i",
+        "im",
+        "we",
+        "us",
+        "our",
+        "it",
+        "its",
+        "this",
+        "that",
+        "these",
+        "those",
+        "what",
+        "whats",
+        "which",
+        "who",
+        "how",
+        "where",
+        "when",
+        "why",
+        "can",
+        "could",
+        "would",
+        "will",
+        "any",
+        "some",
+        "have",
+        "has",
+        "there",
+        "here",
+        "please",
+        "show",
+        "find",
+        "tell",
+        "give",
+        "get",
+        "want",
+        "need",
+        "looking",
+        "look",
+        "article",
+        "articles",
+        "post",
+        "posts",
+        "story",
+        "stories",
+        "page",
+        "pages",
+        "site",
+        "library",
+        "anything",
+        "something",
+        "good",
+        "best",
+        "new",
+        "latest",
+        "open",
+        "read"
+      ],
+      "synonyms": {
+        "kidney": [
+          "renal",
+          "egfr",
+          "ckd"
+        ],
+        "renal": [
+          "kidney"
+        ],
+        "egfr": [
+          "renal",
+          "kidney"
+        ],
+        "bmi": [
+          "body",
+          "mass"
+        ],
+        "anticoagulation": [
+          "chads2",
+          "has"
+        ],
+        "stroke": [
+          "chads2"
+        ],
+        "vr": [
+          "virtual",
+          "reality",
+          "headset"
+        ],
+        "ar": [
+          "augmented"
+        ],
+        "ai": [
+          "artificial"
+        ],
+        "scribe": [
+          "documentation",
+          "notes"
+        ],
+        "image": [
+          "imagery",
+          "media",
+          "photo"
+        ],
+        "compress": [
+          "optimiz",
+          "transformer",
+          "lighter"
+        ],
+        "glucose": [
+          "gluco",
+          "diabete"
+        ],
+        "wearable": [
+          "wearables",
+          "patch",
+          "headband",
+          "glasses"
+        ],
+        "robot": [
+          "robotic",
+          "robots"
+        ],
+        "contact": [
+          "contact"
+        ],
+        "surgery": [
+          "surgical",
+          "surgimate",
+          "operating"
+        ]
+      },
+      "emergency_patterns": [
+        "\\bchest (pain|pains|hurts?|pressure|tightness|is tight|feels tight)\\b",
+        "\\bpain in my chest\\b",
+        "\\btight chest\\b",
+        "\\bcan'?t breathe?\\b",
+        "\\bcannot breathe?\\b",
+        "\\b(trouble|difficulty|struggling) breathing\\b",
+        "\\b(not|isn'?t|is not|stopped|aren'?t) breathing\\b",
+        "\\b(is|am|'m|are|was) choking\\b",
+        "\\bchoking on\\b",
+        "\\bthroat (is )?(swelling|swollen|closing)\\b",
+        "\\banaphyla",
+        "\\bsevere allergic\\b",
+        "\\bsuicid",
+        "\\bkill (my|him|her|them)sel(f|ves)\\b",
+        "^\\s*kms[\\s.!]*$",
+        "\\b(gonna|going to|want to|wanna|might|will|should i) kms\\b",
+        "\\bend (my|his|her|their) life\\b",
+        "\\bend it all\\b",
+        "\\bwant(s|ed)? to die\\b",
+        "\\bwanna die\\b",
+        "\\bdon'?t want to (live|be alive)\\b",
+        "\\b(not|isn'?t|is not) worth living\\b",
+        "\\bno reason to live\\b",
+        "\\b(hurt|harm|cut) (my|him|her|them)sel(f|ves)\\b",
+        "\\bself[- ]?harm",
+        "\\boverdos",
+        "\\btoo many (pills|tablets)\\b",
+        "\\btook \\d+ ",
+        "\\bswallowed\\b.*\\b(pills|tablets|bleach|poison|battery|batteries)\\b",
+        "\\bdr(a|i)nk(ing)? (bleach|poison|antifreeze)\\b",
+        "\\b(been|was|got) poisoned\\b",
+        "\\b(having|had|is having|think .* having) a (heart attack|stroke|seizure)\\b",
+        "\\bheart attack (right now|symptoms now)\\b",
+        "\\bstroke symptoms\\b",
+        "\\bface (is )?(drooping|numb)\\b",
+        "\\bslurred speech\\b",
+        "\\bnumb(ness)? (in|on) (my|his|her|one) (face|arm|leg|side)\\b",
+        "\\bworst headache\\b",
+        "\\bunconscious\\b",
+        "\\bunresponsive\\b",
+        "\\bpassed out\\b",
+        "\\bfainted\\b",
+        "\\bcollapsed\\b",
+        "\\bwon'?t wake( up)?\\b",
+        "\\bseizing\\b",
+        "\\bconvuls",
+        "\\b(severe|heavy|uncontrolled) bleeding\\b",
+        "\\bbleeding (heavily|a lot|won'?t stop)\\b",
+        "\\b(been|was|got) (stabbed|shot)\\b",
+        "\\b(this is an|medical) emergency\\b",
+        "\\bcall (911|112|999)\\b",
+        "\\b(need|call|get) an ambulance\\b"
+      ],
+      "medical_patterns": [
+        "\\bshould i (take|stop|start|use|worry|be worried|see|get|eat|avoid)\\b",
+        "\\b(dose|doses|dosage|dosing)\\b",
+        "\\bdiagnos",
+        "\\bdo i have\\b",
+        "\\bam i (sick|ill|at risk|pregnant|diabetic|ok|okay|normal|healthy)\\b",
+        "\\bmy (\\w+ ){0,2}(symptoms?|rash|pain|ache|headache|blood|sugar|glucose|a1c|pressure|cholesterol|heart|weight|bmi|egfr|kidneys?|liver|lungs?|eyes?|vision|blindness|diabetes|cancer|tumou?r|apnea|asthma|allerg(y|ies)|anxiety|depression|adhd|migraines?|insomnia|sleep|thyroid|arthritis|infection|wound|injury|condition|diagnosis|results?|tests?|labs?|scan|x-?ray|mri|medications?|medicines?|meds|pills?|prescription|treatment|child|baby|kid|son|daughter|mother|mom|father|dad|wife|husband|partner)\\b",
+        "\\b(blood sugar|glucose|a1c|hba1c|blood pressure|bp|cholesterol|ldl|hdl|heart rate|pulse|creatinine|egfr|temperature|fever|oxygen|spo2)\\b[^.?!]*\\d",
+        "\\b\\d{2,3}\\s*/\\s*\\d{2,3}\\b",
+        "\\bpregnan",
+        "\\bbreastfeed",
+        "\\bcan i (take|use|mix|drink|combine)\\b",
+        "\\bhow (much|many)\\b.*\\b(can|should) i\\b",
+        "\\b(ibuprofen|advil|acetaminophen|paracetamol|tylenol|aspirin|naproxen|insulin|metformin|antibiotics?|amoxicillin|opioids?|oxycodone|xanax|adderall|warfarin|statins?|antidepressants?|ozempic|semaglutide)\\b",
+        "\\b(safe|healthy|normal|dangerous|high|low) for me\\b",
+        "\\bfor me\\b.*\\b(safe|healthy|normal|dangerous)\\b",
+        "\\b(is|are) (it|this|these|that) (safe|dangerous|normal)\\b",
+        "\\bprescri",
+        "\\btreat (my|me)\\b",
+        "\\bcure (my|me)\\b",
+        "\\bwhat (should|do) i do\\b",
+        "\\bwhat now\\b"
+      ],
+      "contact_patterns": [
+        "\\bcontact\\b",
+        "\\b(talk|speak|chat) (to|with) (a |an )?(human|person|someone|real person|people|staff)\\b",
+        "\\bemail (you|us|someone)\\b",
+        "\\bget in touch\\b",
+        "\\breport (a|an) (error|mistake|problem)\\b"
+      ],
+      "greeting_patterns": [
+        "^\\s*(hi|hello|hey|hiya|good (morning|afternoon|evening))[\\s!.,]*$"
+      ],
+      "help_patterns": [
+        "\\bwhat can you do\\b",
+        "\\bhow (do you|does this) work\\b",
+        "\\bwho are you\\b",
+        "\\bare you (a |an )?(human|bot|robot|ai|real|person)\\b",
+        "^\\s*help\\s*$"
+      ],
+      "pages": [
+        {
+          "title": "Insights",
+          "route": "/medintel-insights/",
+          "meta": "Section",
+          "keywords": [
+            "insights",
+            "analysis",
+            "clinical",
+            "research",
+            "news"
+          ]
+        },
+        {
+          "title": "Reviews",
+          "route": "/reviews/",
+          "meta": "Section",
+          "keywords": [
+            "reviews",
+            "product",
+            "gadgets",
+            "devices",
+            "software"
+          ]
+        },
+        {
+          "title": "Toolbox",
+          "route": "/toolbox/",
+          "meta": "Section",
+          "keywords": [
+            "toolbox",
+            "tools",
+            "calculators",
+            "utilities"
+          ]
+        },
+        {
+          "title": "Workflow Lab",
+          "route": "/workflow-lab/",
+          "meta": "Section",
+          "keywords": [
+            "workflow",
+            "automation",
+            "productivity"
+          ]
+        },
+        {
+          "title": "Our perspective",
+          "route": "/about-us/",
+          "meta": "About",
+          "keywords": [
+            "about",
+            "perspective",
+            "mission",
+            "who"
+          ]
+        },
+        {
+          "title": "Reading list",
+          "route": "/my-reading-list/",
+          "meta": "Saved on this device",
+          "keywords": [
+            "reading",
+            "list",
+            "saved",
+            "bookmarks"
+          ]
+        },
+        {
+          "title": "Contact",
+          "route": "/contact/",
+          "meta": "Contact",
+          "keywords": [
+            "contact",
+            "email",
+            "human",
+            "support"
+          ]
+        },
+        {
+          "title": "Privacy policy",
+          "route": "/privacy-policy/",
+          "meta": "Policy",
+          "keywords": [
+            "privacy",
+            "policy",
+            "cookies",
+            "personal",
+            "information",
+            "gdpr"
+          ]
+        },
+        {
+          "title": "Editorial standards",
+          "route": "/editorial-policy/",
+          "meta": "Policy",
+          "keywords": [
+            "editorial",
+            "standards",
+            "corrections",
+            "sources",
+            "accuracy"
+          ]
+        },
+        {
+          "title": "Accessibility",
+          "route": "/accessibility/",
+          "meta": "Policy",
+          "keywords": [
+            "accessibility",
+            "screen",
+            "reader",
+            "keyboard",
+            "wcag"
+          ]
+        },
+        {
+          "title": "Terms",
+          "route": "/terms-of-use/",
+          "meta": "Policy",
+          "keywords": [
+            "terms",
+            "use",
+            "conditions"
+          ]
+        },
+        {
+          "title": "Disclosure",
+          "route": "/affiliate-disclosure/",
+          "meta": "Policy",
+          "keywords": [
+            "disclosure",
+            "affiliate",
+            "ads",
+            "advertising"
+          ]
+        }
+      ]
     }
   },
   "content_groups": {

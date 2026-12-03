@@ -15,7 +15,7 @@ body:
         - Live site (native WordPress / Elementor)
         - Frontend design source (frontend/)
         - Native build / import tooling (wordpress-native/)
-        - AskMe Worker (workers/askme/)
+        - Site guide (Ask the library)
         - Automation toolkit (scripts/)
         - Documentation
         - CI / GitHub Actions

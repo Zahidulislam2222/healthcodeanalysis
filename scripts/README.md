@@ -13,6 +13,8 @@ This folder mixes **current** build tooling for the design source with the **ret
 | `generate_frontend_media.py` | Offline, one-time media generation (needs a private API key in `.env`; **paid**) |
 | `export_static_site.py` | Deterministic WordPress → static export plus a public content index |
 | `extract_wpress_assets.py`, `restore_wpress_wp_content.py`, `repair_pages_export.py` | Import and repair helpers for the original `.wpress` archive |
+| `run-all-tests.sh` | Runs every committed offline suite (10 suites) with one summary line each; lists the live-stack suites without running them |
+| `slo_report.py` | Turns uptime-probe run history into a 30-day success ratio and reports monitoring gaps separately |
 
 The native WordPress build lives in [`../wordpress-native/scripts/`](../wordpress-native/).
 
@@ -35,13 +37,13 @@ python scripts/clone_site.py --source <template-domain> --target <new-domain> --
 | `deploy_customer.py` | One-command pipeline: validate → plan → mutate → read back |
 | `clone_site.py` | cPanel UAPI: databases, users and migration scripts |
 | `healthcode-api-bridge.php` | WordPress plugin exposing Elementor data over REST: header-only API key, per-IP rate limits (60 GET / 20 POST per minute), path whitelist, prepared SQL |
-| `hc-auto-activate.php` | mu-plugin: security headers and design-system loader |
+| `hc-auto-activate.php` | mu-plugin: security headers and design-system loader (its CSP still allows the retired AskMe Worker origin; review before any reuse) |
 | `healthcode-design-system/` | Dark glassmorphism theme plugin with vanilla JS animations |
-| `deploy.sh`, `publish-static-site.ps1`, `export-healthcode-pages.ps1` | Historical deployment/publish wrappers |
+| `deploy.sh` | Historical deployment wrapper |
 
 Customer config format: [`configs/customer-template.json`](../configs/customer-template.json). Tests: 281 offline checks in [`tests/`](../tests/README.md).
 
 ## Known issues
 
-- `publish-static-site.ps1` and `export-healthcode-pages.ps1` contain machine-specific absolute paths. They should read these from configuration before anyone else uses them (tracked in the [roadmap](../docs/ROADMAP.md)).
-- Whole-repository Ruff reports eight findings in files unchanged by the native release (three of them in `export_static_site.py`).
+- Resolved: the Pages publishing wrappers `publish-static-site.ps1` and `export-healthcode-pages.ps1`, which contained machine-specific absolute paths, were removed.
+- Resolved: the eight legacy Ruff findings (three of them in `export_static_site.py`) are fixed.

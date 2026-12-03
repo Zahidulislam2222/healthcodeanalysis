@@ -10,6 +10,5 @@
   "connect_timeout_seconds": 5,
   "read_timeout_seconds": 60,
   "client_body_timeout_seconds": 15,
-  "keepalive_timeout_seconds": 30,
-  "trusted_proxy_cidrs": []
+  "keepalive_timeout_seconds": 30
 }

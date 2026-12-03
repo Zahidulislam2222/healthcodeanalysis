@@ -17,6 +17,8 @@ The target is 10,000–1,000,000 concurrent readers and a 99% availability SLO. 
 | 10k concurrent readers | TARGET, NOT MEASURED | Workload definition, capacity tests and delivery limits required. |
 | 100k–1M concurrent readers | TARGET, NOT MEASURED | Edge delivery, redundancy, regional tests, quotas and operational funding required. |
 | 99% availability | TARGET, NOT MEASURED | External observation window, incident history and failover evidence required. |
+| External uptime probe | IMPLEMENTED, NOT YET MEASURING | `.github/workflows/uptime.yml`: one location (GitHub-hosted runners), every 15 minutes, HTTP 200 + page marker + exactly one HSTS header; `scripts/slo_report.py` reports the 30-day ratio and monitoring gaps separately. Starts once the workflow is on the default branch. A second location is not set up. |
+| Scheduled backups | IMPLEMENTED; RESTORE VERIFIED FOR DATABASE AND ARCHIVE (4 December 2026) | Daily timer with 7/4/3 retention; one off-server restore in an isolated container. Not a full runtime drill; no automated off-site copy or encryption yet. |
 | Multiple origin replicas | PLANNED | Shared state and failover have not been deployed. |
 | Database high availability | PLANNED | Replication, recovery and consistency have not been deployed. |
 | Anonymous page cache | IMPLEMENTED AND VERIFIED | NGINX cache lock, bounded storage and explicit private-route bypass; 21 local and public HTTP checks passed, including cache HIT and private headers. |

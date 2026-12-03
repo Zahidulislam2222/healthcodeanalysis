@@ -9,6 +9,7 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from native_settings import NativeEnvironment
 from style_scope import scope_stylesheet
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -213,7 +214,7 @@ def convert(node):
     return native("container", settings, children)
 
 
-def build():
+def build(environment: Path | None = None):
     for path in [PLUGIN / "templates", PLUGIN / "data", IMPORT, OUT / "gateway"]:
         path.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "frontend-preview/assets", PLUGIN / "assets", dirs_exist_ok=True)
@@ -227,7 +228,8 @@ def build():
     for p in (PLUGIN / "assets/styles").glob("*.css"):
         if p.stem not in ["native-base", "native-adapter"]:
             p.write_text(
-                scope_stylesheet(p.read_text(encoding="utf-8").replace(">", " ").replace("/assets/", ASSET_URL + "/"))
+                scope_stylesheet(p.read_text(encoding="utf-8").replace(">", " ").replace("/assets/", ASSET_URL + "/")),
+                encoding="utf-8",
             )
     application = PLUGIN / "assets/scripts/app.mjs"
     application.write_text(
@@ -238,7 +240,8 @@ def build():
         motion.read_text(encoding="utf-8").replace(
             "const toggle = section.querySelector('[data-motion-toggle]');",
             "const toggle = section.querySelector('[data-motion-toggle]'); video.classList.add('frontier-film'); video.hidden=true; video.removeAttribute('src'); video.load();",
-        )
+        ),
+        encoding="utf-8",
     )
     (PLUGIN / "data/site.json").write_text(json.dumps(SITE), encoding="utf-8")
     (PLUGIN / "data/config.json").write_text(json.dumps(CONFIG["client"]), encoding="utf-8")
@@ -248,12 +251,15 @@ def build():
     )
     (OUT / "gateway/nginx.conf").write_text(
         gateway_env.get_template("nginx.conf.j2").render(
-            delivery=json.loads((ROOT / "wordpress-native/data/delivery.json").read_text(encoding="utf-8")),
+            delivery=gateway_delivery(environment),
             policy=POLICY,
-        )
+        ),
+        encoding="utf-8",
     )
     home = BeautifulSoup((ROOT / "frontend-preview/index.html").read_text(encoding="utf-8"), "html.parser")
     footer_nav = home.select_one(".footer-links nav")
+    if footer_nav is None:
+        raise ValueError("Approved homepage lacks footer navigation")
     for slug, label in [
         ("editorial-policy", "Editorial standards"),
         ("terms-of-use", "Terms"),
@@ -315,15 +321,20 @@ def build():
         )
         policy = json.loads((ROOT / "wordpress-native/data/publishing-policy.json").read_text(encoding="utf-8"))
         alias = SITE["aliases"].get(route.strip("/"))
-        summary = (
-            article["excerpt"] if article else (description.get("content", "") if description else SITE["description"])
-        )
+        if soup.title is None:
+            raise ValueError(f"Route {route} has no document title")
+        page_title = soup.title.get_text().split(" — ")[0]
+        meta_description = str(description.get("content", "")) if isinstance(description, Tag) else None
+        if article:
+            summary = article["excerpt"]
+        else:
+            summary = SITE["description"] if meta_description is None else meta_description
         if not article and route != "/":
-            summary = soup.title.get_text().split(" — ")[0] + ". " + summary
+            summary = page_title + ". " + summary
         pages.append(
             {
                 "route": route,
-                "title": soup.title.get_text().split(" — ")[0],
+                "title": page_title,
                 "description": summary,
                 "image": media_url(article["image"]) if article else "",
                 "indexable": not article and not alias and route not in policy["excluded_routes"],
@@ -338,5 +349,18 @@ def build():
     print("Native pages:", len(pages), "widget inventory:", COUNTS)
 
 
+def gateway_delivery(environment: Path | None) -> dict:
+    """Delivery limits come from data; trusted proxy networks come from the typed deployment environment."""
+    delivery = json.loads((ROOT / "wordpress-native/data/delivery.json").read_text(encoding="utf-8"))
+    delivery["trusted_proxy_cidrs"] = (
+        list(NativeEnvironment.load(environment).trusted_proxy_cidrs) if environment else []
+    )
+    return delivery
+
+
 if __name__ == "__main__":
-    build()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--environment", type=Path, help="Deployment .env whose TRUSTED_PROXY_CIDRS the gateway trusts")
+    build(parser.parse_args().environment)

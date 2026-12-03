@@ -1,6 +1,6 @@
 # Compliance register
 
-**Last reviewed:** 24 September 2026. **Not legal advice.** Applicability depends on the operator's establishment, audience, revenue and actual processing. Laws change, so re-verify every row before launch.
+**Last reviewed:** 4 December 2026. **Not legal advice.** Applicability depends on the operator's establishment, audience, revenue and actual processing. Laws change, so re-verify every row before launch.
 
 **Status key:** **N/A (demo)** = not triggered by current features · **Addressed** = engineering controls in place for the current scope · **Gate** = must be satisfied before the named feature is enabled · **Operator** = requires the legal operator's facts or decision.
 
@@ -11,10 +11,10 @@
 | IP address, request metadata | Yes, by infrastructure | Cloudflare and the hosting server (security, delivery, logs) |
 | Administrator account data | Yes, editors only | WordPress database and backups |
 | Reader health inputs (calculators, worksheets, images) | **No.** Processed in the browser only | Reader's device |
-| Search queries | **No.** Matched in the browser | Reader's device |
+| Search queries and site-guide questions | **No.** Matched in the browser | Reader's device |
 | Reading list | **No.** Stored in the reader's browser only | `localStorage` |
 | Analytics, advertising IDs, newsletter emails, public accounts | **No.** Features disabled | — |
-| Chat messages (legacy snapshot only) | Yes, for visitors of the legacy `healthcodeanalysis.pages.dev` snapshot (`/askme-proxy`) | Cloudflare Worker; greetings forwarded to Google Dialogflow. Not part of the native site; decommission or document in a privacy notice |
+| Chat messages (legacy snapshot only) | Yes, for visitors of the legacy `healthcodeanalysis.pages.dev` snapshot (`/askme-proxy`), until it is deleted | Cloudflare Worker; greetings forwarded to Google Dialogflow. Not part of the native site. Decommission decided: the Worker source was removed on 3 December 2026; the deployed Worker and the snapshot are pending deletion |
 
 ## 2. European Union
 
@@ -25,7 +25,7 @@
 | GDPR Art. 33/34, breach notification | Personal-data breach | **Addressed:** process in [INCIDENT-RESPONSE.md](../INCIDENT-RESPONSE.md) | Supervisory-authority notification within 72 hours where required. |
 | GDPR Chapter V, international transfers | Transfers outside the EEA (CDN, host) | **Operator** | Transfer mechanism assessed per provider. |
 | **ePrivacy Directive** Art. 5(3), cookies and storage | Storing or reading information on a device | **Addressed:** only strictly necessary or user-requested storage ([COOKIES-AND-STORAGE.md](COOKIES-AND-STORAGE.md)) | Prior consent with real pre-consent blocking, equal refusal and withdrawal before any analytics or ads. |
-| **EU AI Act** (Reg. 2024/1689) Art. 50 transparency | AI systems interacting with people or generating synthetic content | **Addressed:** artwork disclosed as AI-generated; search is retrieval, not generative ([AI-TRANSPARENCY.md](AI-TRANSPARENCY.md)) | Role and transparency assessment before any chatbot or model integration. Commission guidance states Art. 50 applies from 2 August 2026. |
+| **EU AI Act** (Reg. 2024/1689) Art. 50 transparency | AI systems interacting with people or generating synthetic content | **Addressed:** artwork disclosed as AI-generated; search and the "Ask the library" site guide are deterministic and non-generative ([AI-TRANSPARENCY.md](AI-TRANSPARENCY.md)) | Role and transparency assessment before any chatbot or model integration. Commission guidance states Art. 50 applies from 2 August 2026. |
 | **Medical Device Regulation** (Reg. 2017/745), MDCG 2019-11 | Software intended for diagnosis/treatment of individuals | **Addressed:** tools are educational and bounded ([MEDICAL-DISCLAIMER.md](MEDICAL-DISCLAIMER.md)) | Qualification and classification decision before any patient-specific clinical use. |
 | **European Accessibility Act** (Dir. 2019/882) | Covered products/services such as e-commerce | **N/A (demo):** no covered service | Reassess if checkout or other covered services are added. |
 | **Digital Services Act** | Hosting third-party content | **N/A (demo):** no user-generated content | Notice-and-action, terms and transparency duties if comments or uploads are added. |
