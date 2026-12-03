@@ -21,13 +21,11 @@ from export_static_site import (
 class StaticExportTests(unittest.TestCase):
     def test_public_path_uses_home_and_slugs(self):
         self.assertEqual(public_path({"slug": "home", "link": "http://localhost:8889/"}, "pages"), "/")
-        self.assertEqual(
-            public_path({"slug": "about", "link": "http://localhost:8889/about/"}, "pages"), "/about/"
-        )
+        self.assertEqual(public_path({"slug": "about", "link": "http://localhost:8889/about/"}, "pages"), "/about/")
 
     def test_rewrite_text_removes_backend_domains(self):
         result = rewrite_text(
-            'http://127.0.0.1:8889/a https:\\/\\/admin-demo.healthcodeanalysis.com\\/b',
+            "http://127.0.0.1:8889/a https:\\/\\/admin-demo.healthcodeanalysis.com\\/b",
             {"http://127.0.0.1:8889", "https://admin-demo.healthcodeanalysis.com"},
             "https://healthcodeanalysis.pages.dev",
         )
@@ -37,9 +35,7 @@ class StaticExportTests(unittest.TestCase):
 
     def test_exporter_rewrites_bare_localhost_media_urls(self):
         with tempfile.TemporaryDirectory() as directory:
-            exporter = StaticExporter(
-                "http://127.0.0.1:8889", "https://healthcodeanalysis.pages.dev", Path(directory)
-            )
+            exporter = StaticExporter("http://127.0.0.1:8889", "https://healthcodeanalysis.pages.dev", Path(directory))
             result = rewrite_text(
                 "http://localhost/wp-content/uploads/logo.png",
                 exporter.origins,
@@ -64,12 +60,12 @@ class StaticExportTests(unittest.TestCase):
         self.assertNotIn("wp-json/metform", result)
 
     def test_elementor_popup_replaces_duplicate_custom_popup(self):
-        document = '''<body>
+        document = """<body>
 <div id="hca-custom-popup"><div>Old login</div></div>
 <style>.hca-popup-overlay { display: flex; }</style>
 <script>function openCustomPopup() {}</script>
 <div id="wpr-popup-id-2732" class="wpr-template-popup">Template login</div>
-</body>'''
+</body>"""
         result = prefer_elementor_login_popup(document)
         self.assertNotIn("hca-custom-popup", result)
         self.assertNotIn("openCustomPopup", result)
@@ -93,14 +89,20 @@ class StaticExportTests(unittest.TestCase):
 
     def test_content_index_is_wp_shaped(self):
         with tempfile.TemporaryDirectory() as directory:
-            exporter = StaticExporter(
-                "http://127.0.0.1:8889", "https://healthcodeanalysis.pages.dev", Path(directory)
-            )
-            posts = [{
-                "id": 7, "slug": "sample", "link": "http://127.0.0.1:8889/sample/",
-                "date": "2026-01-01", "modified": "2026-01-02", "title": {"rendered": "Sample"},
-                "excerpt": {"rendered": ""}, "content": {"rendered": "<p>Useful text</p>"}, "categories": [3],
-            }]
+            exporter = StaticExporter("http://127.0.0.1:8889", "https://healthcodeanalysis.pages.dev", Path(directory))
+            posts = [
+                {
+                    "id": 7,
+                    "slug": "sample",
+                    "link": "http://127.0.0.1:8889/sample/",
+                    "date": "2026-01-01",
+                    "modified": "2026-01-02",
+                    "title": {"rendered": "Sample"},
+                    "excerpt": {"rendered": ""},
+                    "content": {"rendered": "<p>Useful text</p>"},
+                    "categories": [3],
+                }
+            ]
             categories = [{"id": 3, "slug": "news", "name": "News", "count": 1}]
             result = exporter.build_content_index(posts, [], categories)
         self.assertEqual(result["posts"][0]["content"]["text"], "Useful text")

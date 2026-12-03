@@ -7,9 +7,15 @@
   "cache_inactive_minutes": 10,
   "login_requests_per_minute": 10,
   "login_burst": 10,
+  "anonymous_dynamic_requests_per_second": 2,
+  "anonymous_dynamic_burst": 20,
+  "anonymous_dynamic_concurrency": 8,
+  "guide_requests_per_minute": 6,
+  "guide_burst": 5,
+  "guide_concurrency": 2,
+  "guide_max_body_kb": 4,
   "connect_timeout_seconds": 5,
   "read_timeout_seconds": 60,
   "client_body_timeout_seconds": 15,
-  "keepalive_timeout_seconds": 30,
-  "trusted_proxy_cidrs": []
+  "keepalive_timeout_seconds": 30
 }

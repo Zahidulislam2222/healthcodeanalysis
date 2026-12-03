@@ -1,15 +1,16 @@
 version: 2
+# Resumed 2026-12-04 after the first green CI run on the pull-request workflows.
+# Review requests come from .github/CODEOWNERS (Dependabot's own `reviewers` key is retired).
 updates:
   - package-ecosystem: pip
-    directory: "/"
+    directories:
+      - "/"
+      - "/wordpress-native"
     schedule:
       interval: weekly
-    reviewers:
-      - Zahidulislam2222
     labels:
       - dependencies
-    # Preserve the configuration while automatic version updates are paused.
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
     directory: "/"
@@ -17,5 +18,4 @@ updates:
       interval: weekly
     labels:
       - ci
-    # Preserve the configuration while automatic version updates are paused.
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5

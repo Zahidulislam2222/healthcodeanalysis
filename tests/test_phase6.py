@@ -3,13 +3,21 @@ Phase 6 Tests: Site cloning automation (cPanel API, script generation).
 All tests run in dry-run mode.
 """
 
+import contextlib
+import io
 import os
+import secrets
 import sys
 import tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
+import clone_site
 from clone_site import CPanelClient, SiteCloner
+
+# Generated per run so no credential-looking literal lives in the test source.
+TEST_TOKEN = secrets.token_urlsafe(12)
+TEST_DB_SECRET = secrets.token_urlsafe(12)
 
 PASSED = 0
 FAILED = 0
@@ -31,7 +39,7 @@ def test_cpanel_client_init():
     client = CPanelClient(
         url="https://server.com:2083",
         username="testuser",
-        api_token="testtoken",
+        api_token=TEST_TOKEN,
         dry_run=True,
     )
     test("URL set", client.url == "https://server.com:2083")
@@ -70,7 +78,7 @@ def test_site_cloner_clone():
         target_domain="newcustomer.com",
         target_db_name="testuser_newcust",
         target_db_user="testuser_newcust",
-        target_db_pass="securepass123",
+        target_db_pass=TEST_DB_SECRET,
     )
 
     test("Returns results dict", isinstance(results, dict))
@@ -111,7 +119,7 @@ def test_generate_full_pipeline_script():
         config_path="configs/customer-newcustomer.json",
         db_name="testuser_newcust",
         db_user="testuser_newcust",
-        db_pass="testpass123",
+        db_pass=TEST_DB_SECRET,
     )
 
     test("Script is a string", isinstance(script, str))
@@ -142,28 +150,85 @@ def test_clone_site_cli_dry_run():
     """Test clone_site.py CLI in dry-run mode."""
     print("\n=== Test: clone_site.py CLI (dry-run) ===")
 
-    # Test --generate-script flag
-    import subprocess
+    # Run main() in-process with a restored environment (main() loads .env into os.environ).
+    argv = ["clone_site.py", "--source", "healthcodeanalysis.com", "--target", "newcustomer.com"]
+    argv += ["--dry-run", "--generate-script"]
+    saved_env, saved_argv, output = dict(os.environ), sys.argv, io.StringIO()
+    code = 0
+    try:
+        sys.argv = argv
+        with contextlib.redirect_stdout(output):
+            clone_site.main()
+    except SystemExit as stop:
+        code = stop.code or 0
+    finally:
+        sys.argv = saved_argv
+        os.environ.clear()
+        os.environ.update(saved_env)
+    stdout = output.getvalue()
+    test("CLI exits successfully", code == 0)
+    test("CLI outputs bash script", "#!/bin/bash" in stdout)
+    test("CLI has target domain", "newcustomer.com" in stdout)
 
-    result = subprocess.run(
-        [
-            sys.executable,
-            "scripts/clone_site.py",
-            "--source",
-            "healthcodeanalysis.com",
-            "--target",
-            "newcustomer.com",
-            "--dry-run",
-            "--generate-script",
-        ],
-        capture_output=True,
-        text=True,
-        timeout=10,
-        cwd=os.path.join(os.path.dirname(__file__), ".."),
-    )
-    test("CLI exits successfully", result.returncode == 0)
-    test("CLI outputs bash script", "#!/bin/bash" in result.stdout)
-    test("CLI has target domain", "newcustomer.com" in result.stdout)
+
+def test_clone_inputs_are_validated():
+    """Values interpolated into generated shell commands must pass strict allowlists."""
+    print("\n=== Test: clone_site input validation ===")
+    from clone_site import validate_hostname
+
+    client = CPanelClient(url="https://server.com:2083", username="testuser", dry_run=True)
+    cloner = SiteCloner(client, verbose=False)
+    good = {"db_name": "testuser_new", "db_user": "testuser_new", "db_pass": TEST_DB_SECRET}
+
+    test("Hostname is lower-cased", validate_hostname("NewCustomer.COM") == "newcustomer.com")
+    bad_hosts = [
+        "evil.com; rm -rf /",
+        "a.com\nrm -rf ~",
+        "$(id).com",
+        "`id`.com",
+        "-lead.com",
+        "localhost",
+        "../etc",
+        "x" * 64 + ".com",
+        "a.com'",
+        "",
+    ]
+    for host in bad_hosts:
+        try:
+            cloner.generate_full_pipeline_script("healthcodeanalysis.com", host, "configs/a.json", **good)
+            test(f"Rejects target {host[:20]!r}", False)
+        except ValueError:
+            test(f"Rejects target {host[:20]!r}", True)
+    for field, value in [
+        ("db_name", "x;drop"),
+        ("db_user", "a b"),
+        ("db_pass", 'short"1'),
+        ("db_pass", "has$dollar_sign1"),
+    ]:
+        try:
+            cloner.generate_full_pipeline_script(
+                "healthcodeanalysis.com", "newcustomer.com", "configs/a.json", **{**good, field: value}
+            )
+            test(f"Rejects {field} {value!r}", False)
+        except ValueError:
+            test(f"Rejects {field} {value!r}", True)
+    for path in ["../secrets.json", "configs/$(id).json", "/etc/passwd"]:
+        try:
+            cloner.generate_full_pipeline_script("healthcodeanalysis.com", "newcustomer.com", path, **good)
+            test(f"Rejects config path {path!r}", False)
+        except ValueError:
+            test(f"Rejects config path {path!r}", True)
+    try:
+        cloner.clone("healthcodeanalysis.com", "healthcodeanalysis.com")
+        test("Rejects identical source and target", False)
+    except ValueError:
+        test("Rejects identical source and target", True)
+    live = SiteCloner(CPanelClient(url="https://server.com:2083", username="", dry_run=False), verbose=False)
+    try:
+        live.generate_full_pipeline_script("healthcodeanalysis.com", "newcustomer.com", "configs/a.json", **good)
+        test("Requires cPanel username outside dry-run", False)
+    except ValueError:
+        test("Requires cPanel username outside dry-run", True)
 
 
 if __name__ == "__main__":
@@ -176,6 +241,7 @@ if __name__ == "__main__":
     test_site_cloner_clone()
     test_site_cloner_auto_db_name()
     test_generate_full_pipeline_script()
+    test_clone_inputs_are_validated()
     test_clone_site_cli_dry_run()
 
     print()

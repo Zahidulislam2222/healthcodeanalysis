@@ -1,5 +1,9 @@
 import {initFrontier} from './frontier.mjs';
 import {calculate, searchLibrary} from './calculations.mjs';
+import {buildKnowledge, isSitePath, respond} from './assistant.mjs';
+
+// Same-origin navigation only: pattern check plus the browser's own URL resolution.
+const sameOrigin = route => isSitePath(route) && new URL(route, location.origin).origin === location.origin;
 
 const {client: config, labels, tools} = JSON.parse(document.querySelector('#frontend-config').textContent);
 const one = (selector, root = document) => root.querySelector(selector);
@@ -125,7 +129,7 @@ all('[data-library-search]').forEach(input => input.addEventListener('input', as
     const matches = searchLibrary(items, query, config.search_limit);
     if (!matches.length) note(labels.search_empty);
     for (const item of matches) {
-      if (!item.route.startsWith('/') || item.route.startsWith('//')) continue;
+      if (!sameOrigin(item.route)) continue;
       const link = document.createElement('a'); link.href = item.route;
       const category = document.createElement('small'); category.textContent = `${item.category} · ${item.minutes} min read`;
       const title = document.createElement('strong'); title.textContent = item.title;
@@ -133,6 +137,107 @@ all('[data-library-search]').forEach(input => input.addEventListener('input', as
     }
   } catch { if (query === input.value.trim()) { results.replaceChildren(); note(labels.assistant_error); } }
 }));
+
+// Grounded site guide: deterministic matching over published pages only (see assistant.mjs).
+const assistantPolicy = config.assistant;
+all('[data-assistant]').forEach(form => {
+  const dialog = form.closest('dialog');
+  const log = one('.assistant-log', dialog);
+  const input = one('[data-assistant-input]', form);
+  let turns = 0;
+  let conversation = 0; // bumped by Start over so a late answer cannot land in the new conversation
+  let knowledgePromise;
+  const knowledge = () => (knowledgePromise ??= library().then(items => buildKnowledge(items, assistantPolicy))
+    .catch(error => { knowledgePromise = null; throw error; }));
+  const note = message => { const p = document.createElement('p'); p.className = 'muted'; p.textContent = message; log.replaceChildren(p); };
+  // Optional AI answers: offered only after a deterministic match, sent only on an explicit click,
+  // only to this site's own endpoint and without cookies. Safety patterns are re-checked server-side.
+  let aiEndpoint = null;
+  const aiRequests = new Set(); // in-flight AI requests, cancelled by Start over or Stop
+  try {
+    const ai = assistantPolicy?.ai;
+    const url = ai?.enabled && typeof ai.endpoint === 'string' ? new URL(ai.endpoint, location.origin) : null;
+    aiEndpoint = url && url.origin === location.origin ? url : null;
+  } catch { aiEndpoint = null; }
+  let aiNotices = 0;
+  function offerAi(turn, query, routes, asked) {
+    const box = document.createElement('div'); box.className = 'assistant-ai';
+    const offer = document.createElement('p'); offer.textContent = labels.assistant_ai_offer;
+    const notice = document.createElement('small'); notice.id = `assistant-ai-notice-${++aiNotices}`; notice.textContent = labels.assistant_ai_notice;
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'text-link';
+    button.textContent = labels.assistant_ai_button; button.setAttribute('aria-describedby', notice.id);
+    const stop = document.createElement('button'); stop.type = 'button'; stop.className = 'text-link'; stop.hidden = true;
+    stop.textContent = labels.assistant_ai_stop;
+    button.addEventListener('click', async () => {
+      button.disabled = true; offer.textContent = labels.assistant_ai_working;
+      const controller = new AbortController(); aiRequests.add(controller);
+      stop.hidden = false; stop.addEventListener('click', () => controller.abort(), {once: true});
+      let reply;
+      try {
+        const response = await fetch(aiEndpoint, {
+          method: 'POST', credentials: 'omit', headers: {'Content-Type': 'application/json'}, signal: controller.signal,
+          body: JSON.stringify({question: query, routes: routes.slice(0, assistantPolicy.ai.max_routes)}),
+        });
+        reply = await response.json().catch(() => ({kind: 'unavailable'}));
+      } catch { reply = {kind: controller.signal.aborted ? 'stopped' : 'unavailable'}; }
+      aiRequests.delete(controller);
+      if (asked !== conversation) return;
+      box.remove();
+      if (reply.kind === 'stopped') { addTurn('guide', labels.assistant_ai_stopped); return; }
+      if (reply?.kind === 'ai' && typeof reply.answer === 'string') {
+        const sources = Array.isArray(reply.sources) ? reply.sources : [];
+        addTurn('ai', reply.answer, sources.map(source => ({title: String(source.title), route: String(source.route), meta: labels.assistant_ai_label})));
+      } else if (reply?.kind === 'emergency') addTurn('guide', labels.assistant_emergency);
+      else if (reply?.kind === 'medical') addTurn('guide', labels.assistant_medical);
+      else if (reply?.kind === 'limited') addTurn('guide', labels.assistant_ai_limited);
+      else addTurn('guide', labels.assistant_ai_unavailable);
+    });
+    box.append(offer, button, stop, notice); turn.append(box);
+  }
+  function addTurn(role, text, sources = []) {
+    const turn = document.createElement('div'); turn.className = 'assistant-turn'; turn.dataset.role = role;
+    const who = document.createElement('small');
+    who.textContent = role === 'user' ? labels.assistant_you : role === 'ai' ? labels.assistant_ai_label : labels.assistant_guide;
+    const body = document.createElement('p'); body.textContent = text;
+    turn.append(who, body);
+    for (const source of sources) {
+      if (!sameOrigin(source.route)) continue;
+      const link = document.createElement('a'); link.href = source.route;
+      const meta = document.createElement('small'); meta.textContent = source.meta;
+      const title = document.createElement('strong'); title.textContent = source.title;
+      link.append(meta, title); turn.append(link);
+    }
+    log.append(turn); turn.scrollIntoView({block: 'nearest'});
+    return turn;
+  }
+  if (!assistantPolicy?.enabled) {
+    form.hidden = true; note(labels.assistant_disabled);
+    all('[data-open="library-dialog"]').forEach(button => { button.hidden = true; });
+    return;
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const query = input.value.trim();
+    if (!query) return;
+    if (turns >= assistantPolicy.max_turns) { addTurn('guide', labels.assistant_limit); return; }
+    if (turns === 0) log.replaceChildren();
+    turns += 1; addTurn('user', query); input.value = '';
+    const asked = conversation;
+    try {
+      const result = respond(query, await knowledge(), assistantPolicy, labels);
+      if (asked !== conversation) return;
+      const turn = addTurn('guide', result.message, result.sources);
+      // Offered only when pages matched: an unmatched question may be an emergency the patterns missed.
+      if (aiEndpoint && result.kind === 'answer') {
+        offerAi(turn, query, result.sources.map(source => source.route), asked);
+      }
+    } catch { if (asked === conversation) addTurn('guide', labels.assistant_error); }
+  });
+  one('[data-assistant-clear]', form).addEventListener('click', () => {
+    conversation += 1; turns = 0; note(labels.assistant_intro); input.value = ''; input.focus();
+    aiRequests.forEach(controller => controller.abort()); aiRequests.clear();
+  });
+});
 
 all('[data-tool]').forEach(form => {
   let imageUrl;

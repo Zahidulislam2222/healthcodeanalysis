@@ -9,6 +9,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -17,6 +18,36 @@ try:
 except ImportError:
     print("ERROR: 'requests' package required. Install with: pip install requests")
     sys.exit(1)
+
+
+# Every value below is interpolated into generated shell commands, so each one is checked
+# against a strict allowlist before use instead of being quoted after the fact.
+HOSTNAME = re.compile(r"(?=.{1,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?!-)[a-z0-9-]{2,63}(?<!-)")
+CPANEL_USER = re.compile(r"[a-z][a-z0-9_]{0,15}")
+DB_IDENTIFIER = re.compile(r"[A-Za-z0-9_]{1,64}")
+DB_PASSWORD = re.compile(r"[A-Za-z0-9_-]{12,128}")
+CONFIG_PATH = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_./-]{0,199}")
+
+
+def validate_hostname(value):
+    """Return the lower-cased hostname, or raise ValueError if it is not a plain DNS name."""
+    host = str(value).strip().lower()
+    if not HOSTNAME.fullmatch(host):
+        raise ValueError(f"Not a valid hostname: {value!r}")
+    return host
+
+
+def _require(pattern, value, what):
+    if not isinstance(value, str) or not pattern.fullmatch(value):
+        raise ValueError(f"Invalid {what}: must match {pattern.pattern}")
+    return value
+
+
+def validate_config_path(value):
+    _require(CONFIG_PATH, value, "config path")
+    if ".." in Path(value).parts:
+        raise ValueError("Invalid config path: '..' is not allowed")
+    return value
 
 
 class CPanelClient:
@@ -102,6 +133,24 @@ class SiteCloner:
         self.cpanel = cpanel
         self.verbose = verbose
 
+    def _cpanel_user(self):
+        user = self.cpanel.username
+        if not user:
+            if self.cpanel.dry_run:
+                return user  # preview only; the generated paths are placeholders
+            raise ValueError("CPANEL_USERNAME is required outside dry-run")
+        return _require(CPANEL_USER, user, "cPanel username")
+
+    def _checked(self, source, target, db_name, db_user, db_pass):
+        source, target = validate_hostname(source), validate_hostname(target)
+        if source == target:
+            raise ValueError("Source and target hostnames must differ")
+        self._cpanel_user()
+        _require(DB_IDENTIFIER, db_name, "database name")
+        _require(DB_IDENTIFIER, db_user, "database user")
+        _require(DB_PASSWORD, db_pass, "database password (12-128 of A-Z a-z 0-9 _ -)")
+        return source, target
+
     def log(self, msg):
         if self.verbose:
             print(f"  {msg}")
@@ -119,6 +168,7 @@ class SiteCloner:
         Returns dict with results.
         """
         results = {}
+        target_domain = validate_hostname(target_domain)
 
         # Generate DB credentials if not provided
         if not target_db_name:
@@ -130,6 +180,9 @@ class SiteCloner:
             import secrets
 
             target_db_pass = secrets.token_urlsafe(16)
+        source_domain, target_domain = self._checked(
+            source_domain, target_domain, target_db_name, target_db_user, target_db_pass
+        )
 
         self.log(f"[CLONE] {source_domain} -> {target_domain}")
         self.log(f"[DB] {target_db_name} / {target_db_user}")
@@ -170,7 +223,8 @@ class SiteCloner:
 
     def _generate_clone_commands(self, source, target, db_name, db_user, db_pass):
         """Generate shell commands for server-side execution."""
-        cpanel_user = self.cpanel.username
+        source, target = self._checked(source, target, db_name, db_user, db_pass)
+        cpanel_user = self._cpanel_user()
         # Main domain uses public_html; addon domains go under public_html/domain
         source_path = f"/home/{cpanel_user}/public_html"
         target_path = f"/home/{cpanel_user}/{target}"
@@ -182,7 +236,7 @@ class SiteCloner:
             "# Step 2: Export source database",
             f"wp db export /tmp/{source.replace('.', '_')}_dump.sql --path={source_path}",
             "",
-            "# Step 3: Update wp-config.php for new database",
+            "# Step 3: Point wp-config.php at the new database",
             f'DB_PASS="{db_pass}"',
             f"sed -i \"s/define.*DB_NAME.*/define('DB_NAME', '{db_name}');/\" {target_path}/wp-config.php",
             f"sed -i \"s/define.*DB_USER.*/define('DB_USER', '{db_user}');/\" {target_path}/wp-config.php",
@@ -214,6 +268,8 @@ class SiteCloner:
 
         Returns the script as a string.
         """
+        target_domain = validate_hostname(target_domain)
+        validate_config_path(config_path)
         if not db_name:
             short = target_domain.replace(".", "").replace("-", "")[:8]
             db_name = f"{self.cpanel.username}_{short}"
@@ -223,8 +279,9 @@ class SiteCloner:
             import secrets
 
             db_pass = secrets.token_urlsafe(16)
+        source_domain, target_domain = self._checked(source_domain, target_domain, db_name, db_user, db_pass)
 
-        cpanel_user = self.cpanel.username
+        cpanel_user = self._cpanel_user()
         # Main domain uses public_html; addon domains go under public_html/domain
         source_path = f"/home/{cpanel_user}/public_html"
         target_path = f"/home/{cpanel_user}/{target_domain}"
@@ -250,10 +307,10 @@ cp -r "$SOURCE_PATH" "$TARGET_PATH"
 echo "Files copied."
 
 echo "=== Step 2: Create Database ==="
-# Database should already be created via cPanel API
-# If not, uncomment: mysql -e "CREATE DATABASE $DB_NAME;"
+# The database and user are created beforehand through the cPanel API
+# (clone_site.py without --generate-script) or in cPanel > MySQL Databases.
 
-echo "=== Step 3: Update wp-config.php ==="
+echo "=== Step 3: Write database settings to wp-config.php ==="
 sed -i "s/define.*DB_NAME.*/define('DB_NAME', '$DB_NAME');/" "$TARGET_PATH/wp-config.php"
 sed -i "s/define.*DB_USER.*/define('DB_USER', '$DB_USER');/" "$TARGET_PATH/wp-config.php"
 sed -i "s/define.*DB_PASSWORD.*/define('DB_PASSWORD', '$DB_PASS');/" "$TARGET_PATH/wp-config.php"
@@ -303,7 +360,7 @@ def main():
     # Load env
     env_path = Path(__file__).parent.parent / ".env"
     if env_path.exists():
-        with open(env_path) as f:
+        with open(env_path, encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if line and not line.startswith("#") and "=" in line:
@@ -312,6 +369,12 @@ def main():
 
     cpanel = CPanelClient(dry_run=args.dry_run)
     cloner = SiteCloner(cpanel)
+
+    try:
+        validate_hostname(args.source)
+        validate_hostname(args.target)
+    except ValueError as error:
+        parser.error(str(error))
 
     if args.generate_script:
         script = cloner.generate_full_pipeline_script(
@@ -323,7 +386,7 @@ def main():
             args.db_pass,
         )
         if args.output:
-            with open(args.output, "w") as f:
+            with open(args.output, "w", encoding="utf-8") as f:
                 f.write(script)
             print(f"Script written to: {args.output}")
         else:

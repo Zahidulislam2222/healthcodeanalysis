@@ -8,11 +8,11 @@
 
 ## Gates run (paste results; state any gate that could not run)
 
-- [ ] Native contracts / configuration tests
-- [ ] Frontend and calculation tests
-- [ ] Retained automation suites (if `scripts/` changed)
-- [ ] Ruff / Mypy / Bandit
-- [ ] Gitleaks (staged diff)
+- [ ] All offline suites: `bash scripts/run-all-tests.sh`
+- [ ] Coverage floors: `bash scripts/run-coverage.sh`
+- [ ] `pre-commit run --all-files` (Gitleaks, Bandit, Semgrep, Ruff, hygiene)
+- [ ] Mypy (`wordpress-native/scripts`)
+- [ ] Site guide pattern change: evaluation re-run and a new held-out set
 
 ## Real flow exercised
 

@@ -2,7 +2,7 @@
   "mode": "demonstration",
   "index_demonstration_articles": false,
   "site_name": "HealthCode Analysis",
-  "site_description": "An editorial and technology demonstration exploring medical AI, digital health and practical research tools.",
+  "site_description": "An editorial and technology publication exploring medical AI, digital health and practical research tools.",
   "language": "en",
   "locale": "en_US",
   "social_image": "assets/neural-generated.webp",
@@ -34,7 +34,7 @@
   },
   "editorial": {
     "review_required": true,
-    "disclosure": "Editorial demonstration. Imported claims have not been independently verified. This is not medical advice.",
+    "disclosure": "Imported claims have not yet been independently verified. This is not medical advice.",
     "artwork_disclosure": "AI-generated illustrative artwork; not a medical scan.",
     "search_disclosure": "Search runs in your browser. Ask the library retrieves matching pages; it does not generate medical answers."
   },

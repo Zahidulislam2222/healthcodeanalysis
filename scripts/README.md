@@ -1,6 +1,6 @@
 # Scripts
 
-This folder mixes **current** build tooling for the design source with the **retained** WordPress automation toolkit from the project's first phase.
+This folder mixes **current** build, test and evaluation tooling for [HealthCode Analysis](../README.md) with the **retained** WordPress automation toolkit from the project's first phase. Test suites and results: [tests/README.md](../tests/README.md).
 
 ## Current tooling
 
@@ -13,6 +13,12 @@ This folder mixes **current** build tooling for the design source with the **ret
 | `generate_frontend_media.py` | Offline, one-time media generation (needs a private API key in `.env`; **paid**) |
 | `export_static_site.py` | Deterministic WordPress → static export plus a public content index |
 | `extract_wpress_assets.py`, `restore_wpress_wp_content.py`, `repair_pages_export.py` | Import and repair helpers for the original `.wpress` archive |
+| `run-all-tests.sh` | Runs every committed offline suite (12 suites, including the PHP AI guide endpoint suite) with one summary line each; lists the live-stack suites without running them |
+| `run-coverage.sh` | Coverage over both builds and the offline Python suites; floors: V1 toolkit 55%, total ratchet 54% |
+| `slo_report.py` | Turns uptime-probe run history into a 30-day success ratio and reports monitoring gaps separately |
+| `draft_articles.py` | SEO article drafts for editorial review (**paid**; config `configs/seo-drafts.json`): writes unverified `noindex` drafts to the ignored `drafts/` folder and never publishes. A provider failure stops the run, keeps the summary and counts the reservation; topics beyond `max_drafts_per_run` are listed as `not_attempted`; an empty key file is a clear error |
+| `evaluate_ai_guide.py` | Runs a held-out case set against the AI guide endpoint and grades it; accepts loopback or private targets only (**paid** per answered case) |
+| `load_probe.py` | Closed-loop load probe; refuses any target other than loopback or private addresses |
 
 The native WordPress build lives in [`../wordpress-native/scripts/`](../wordpress-native/).
 
@@ -35,13 +41,13 @@ python scripts/clone_site.py --source <template-domain> --target <new-domain> --
 | `deploy_customer.py` | One-command pipeline: validate → plan → mutate → read back |
 | `clone_site.py` | cPanel UAPI: databases, users and migration scripts |
 | `healthcode-api-bridge.php` | WordPress plugin exposing Elementor data over REST: header-only API key, per-IP rate limits (60 GET / 20 POST per minute), path whitelist, prepared SQL |
-| `hc-auto-activate.php` | mu-plugin: security headers and design-system loader |
+| `hc-auto-activate.php` | mu-plugin: security headers and design-system loader (its CSP still allows the retired AskMe Worker origin; review before any reuse) |
 | `healthcode-design-system/` | Dark glassmorphism theme plugin with vanilla JS animations |
-| `deploy.sh`, `publish-static-site.ps1`, `export-healthcode-pages.ps1` | Historical deployment/publish wrappers |
+| `deploy.sh` | Historical deployment wrapper |
 
-Customer config format: [`configs/customer-template.json`](../configs/customer-template.json). Tests: 281 offline checks in [`tests/`](../tests/README.md).
+Customer config format: [`configs/customer-template.json`](../configs/customer-template.json); `configs/test-customer-demo.json` is a test customer fixture. Tests: 301 offline checks in [`tests/`](../tests/README.md) (71 + 46 + 58 + 126).
 
 ## Known issues
 
-- `publish-static-site.ps1` and `export-healthcode-pages.ps1` contain machine-specific absolute paths. They should read these from configuration before anyone else uses them (tracked in the [roadmap](../docs/ROADMAP.md)).
-- Whole-repository Ruff reports eight findings in files unchanged by the native release (three of them in `export_static_site.py`).
+- Resolved: the Pages publishing wrappers `publish-static-site.ps1` and `export-healthcode-pages.ps1`, which contained machine-specific absolute paths, were removed.
+- Resolved: the eight legacy Ruff findings (three of them in `export_static_site.py`) are fixed.

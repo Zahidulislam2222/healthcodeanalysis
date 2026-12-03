@@ -57,13 +57,13 @@ quote-style = "double"
 indent-style = "space"
 
 [tool.coverage.run]
-source = ["scripts"]
+source = ["scripts", "wordpress-native/scripts"]
 omit = ["tests/*", "*/__pycache__/*"]
 
 [tool.coverage.report]
 show_missing = true
 skip_empty = true
-fail_under = 55
+# Floors are owned by scripts/run-coverage.sh (V1 toolkit 55%, total ratchet).
 exclude_lines = [
     "pragma: no cover",
     "if __name__ == .__main__.",

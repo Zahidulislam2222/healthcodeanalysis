@@ -16,7 +16,7 @@ The previous Evidence Atlas implementation was rejected by the owner. Functional
 - Keep the real collection, search, reading list, and six working tools directly reachable.
 - Compose mobile separately; keep motion optional and core content readable when media fails.
 - Inspect actual opening, intermediate, and ending frames and the full rendered page before visual acceptance.
-- Clearly distinguish a rough local composition prototype from finished generated media.
+- Clearly distinguish a rough local composition draft from finished generated media.
 - Keep all work local; no deployment.
 
 ## Reference application

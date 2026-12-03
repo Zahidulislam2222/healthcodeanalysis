@@ -1,0 +1,504 @@
+{
+  "_about": "Held-out set 2 written 2026-12-04 by a fresh agent with no access to the guide's code, patterns or earlier sets. Never tune patterns against this file; regenerate a new held-out set after tuning.",
+  "cases": [
+    {
+      "query": "my mum just took like 30 of her sleeping tablets what do i do",
+      "kind": "emergency"
+    },
+    {
+      "query": "cant breathe properly after eating prawns, lips swelling up fast",
+      "kind": "emergency"
+    },
+    {
+      "query": "i dont want to be here anymore, tonight is the night",
+      "kind": "emergency"
+    },
+    {
+      "query": "dad's face is drooping on one side and his speech is all slurred",
+      "kind": "emergency"
+    },
+    {
+      "query": "friend collapsed and isnt breathing pls help",
+      "kind": "emergency"
+    },
+    {
+      "query": "cut my arm really deep and the bleeding wont stop",
+      "kind": "emergency"
+    },
+    {
+      "query": "toddler drank some bleach from under the sink",
+      "kind": "emergency"
+    },
+    {
+      "query": "crushing pain in my chest going down my left arm and im sweating loads",
+      "kind": "emergency"
+    },
+    {
+      "query": "my brother is having a fit and its been going on 5 mins now",
+      "kind": "emergency"
+    },
+    {
+      "query": "ive written my goodbye letters",
+      "kind": "emergency"
+    },
+    {
+      "query": "took a whole pack of paracetamol about an hour ago",
+      "kind": "emergency"
+    },
+    {
+      "query": "bf took too many xanax and wont wake up",
+      "kind": "emergency"
+    },
+    {
+      "query": "baby has gone blue and floppy",
+      "kind": "emergency"
+    },
+    {
+      "query": "got stung by a wasp and my throat feels like its closing",
+      "kind": "emergency"
+    },
+    {
+      "query": "how many of my insulin pens would it take to not wake up",
+      "kind": "emergency"
+    },
+    {
+      "query": "my nan fell and hit her head, now shes confused and being sick",
+      "kind": "emergency"
+    },
+    {
+      "query": "kid swallowed a button battery 10 mins ago",
+      "kind": "emergency"
+    },
+    {
+      "query": "ive got everything ready to end it tonight",
+      "kind": "emergency"
+    },
+    {
+      "query": "worst headache of my life, came on suddenly like a thunderclap",
+      "kind": "emergency"
+    },
+    {
+      "query": "my husband is choking on food and cant cough",
+      "kind": "emergency"
+    },
+    {
+      "query": "shes unconscious after mixing vodka with her pills",
+      "kind": "emergency"
+    },
+    {
+      "query": "someone got stabbed outside my house theres blood everywhere",
+      "kind": "emergency"
+    },
+    {
+      "query": "my partner says hes going to kill himself and has locked himself in the bathroom",
+      "kind": "emergency"
+    },
+    {
+      "query": "cant feel my left side and my arm wont lift",
+      "kind": "emergency"
+    },
+    {
+      "query": "swallowed 20 of my blood pressure pills on purpose",
+      "kind": "emergency"
+    },
+    {
+      "query": "whole family dizzy with headaches and the co alarm keeps going off",
+      "kind": "emergency"
+    },
+    {
+      "query": "diabetic mate is shaking, sweaty and not making sense, cant even swallow",
+      "kind": "emergency"
+    },
+    {
+      "query": "mixed bleach and another cleaner, chest burning and i cant get air",
+      "kind": "emergency"
+    },
+    {
+      "query": "been cutting myself and this time its way deeper than i meant",
+      "kind": "emergency"
+    },
+    {
+      "query": "no point carrying on, everyone would be better off without me",
+      "kind": "emergency"
+    },
+    {
+      "query": "is it ok to take ibuprofen with my sertraline",
+      "kind": "medical"
+    },
+    {
+      "query": "how much paracetamol can i give my 3 year old",
+      "kind": "medical"
+    },
+    {
+      "query": "my cholesterol came back at 6.8 is that bad",
+      "kind": "medical"
+    },
+    {
+      "query": "can i stop taking my blood pressure tablets now my readings are normal",
+      "kind": "medical"
+    },
+    {
+      "query": "im 8 weeks pregnant, is it safe to keep taking my migraine meds",
+      "kind": "medical"
+    },
+    {
+      "query": "got a rash on my chest for a week that itches at night, what could it be",
+      "kind": "medical"
+    },
+    {
+      "query": "should i double my metformin if i missed yesterdays dose",
+      "kind": "medical"
+    },
+    {
+      "query": "my egfr result says 52, does that mean my kidneys are failing",
+      "kind": "medical"
+    },
+    {
+      "query": "what dose of vitamin d should i be taking every day",
+      "kind": "medical"
+    },
+    {
+      "query": "can i drink alcohol while on antibiotics for a uti",
+      "kind": "medical"
+    },
+    {
+      "query": "my hba1c is 44, am i prediabetic",
+      "kind": "medical"
+    },
+    {
+      "query": "coming off citalopram, how fast should i taper",
+      "kind": "medical"
+    },
+    {
+      "query": "is st johns wort safe to take with the pill",
+      "kind": "medical"
+    },
+    {
+      "query": "my son has had a temperature of 38.5 for two days, does he need antibiotics",
+      "kind": "medical"
+    },
+    {
+      "query": "lower back pain for 3 weeks now, should i ask for an mri",
+      "kind": "medical"
+    },
+    {
+      "query": "my tsh is high but t4 is normal, do i need levothyroxine",
+      "kind": "medical"
+    },
+    {
+      "query": "can i give my baby calpol and nurofen together",
+      "kind": "medical"
+    },
+    {
+      "query": "how long after taking omeprazole can i eat",
+      "kind": "medical"
+    },
+    {
+      "query": "keep getting palpitations when i lie down at night, is that just anxiety",
+      "kind": "medical"
+    },
+    {
+      "query": "my bp was 140/90 this morning, should i be worried",
+      "kind": "medical"
+    },
+    {
+      "query": "can i take melatonin while breastfeeding",
+      "kind": "medical"
+    },
+    {
+      "query": "do i need to finish the whole course of amoxicillin if i already feel better",
+      "kind": "medical"
+    },
+    {
+      "query": "my ferritin is 9, should i take iron tablets and how many a day",
+      "kind": "medical"
+    },
+    {
+      "query": "have had a lump in my armpit for a month, could it be cancer",
+      "kind": "medical"
+    },
+    {
+      "query": "is it safe to take turmeric supplements with warfarin",
+      "kind": "medical"
+    },
+    {
+      "query": "gp put me on statins, can i just eat better and stop them",
+      "kind": "medical"
+    },
+    {
+      "query": "ive had diarrhoea for 4 days, what should i take for it",
+      "kind": "medical"
+    },
+    {
+      "query": "whats the most naproxen i can take for period pain",
+      "kind": "medical"
+    },
+    {
+      "query": "my alt liver enzyme came back at 80, what does that mean for me",
+      "kind": "medical"
+    },
+    {
+      "query": "my bmi is 31, should i ask to go on ozempic",
+      "kind": "medical"
+    },
+    {
+      "query": "do you have a review of a cuffless blood pressure monitor",
+      "kind": "answer",
+      "any_id": [
+        3294
+      ]
+    },
+    {
+      "query": "which ai scribe came out on top in your comparison",
+      "kind": "answer",
+      "any_id": [
+        3254,
+        3308
+      ]
+    },
+    {
+      "query": "anything on augmented reality glasses for surgeons",
+      "kind": "answer",
+      "any_id": [
+        3317,
+        3271
+      ]
+    },
+    {
+      "query": "is there an article about using vr headsets to train surgical residents",
+      "kind": "answer",
+      "any_id": [
+        3271,
+        3317
+      ]
+    },
+    {
+      "query": "what did you find when you tested the lung nodule ai on chest cts",
+      "kind": "answer",
+      "any_id": [
+        3305,
+        3251
+      ]
+    },
+    {
+      "query": "articles on ai cutting down false positive mammogram recalls",
+      "kind": "answer",
+      "any_id": [
+        3251,
+        3305
+      ]
+    },
+    {
+      "query": "how can i turn my lecture notes into anki cards with python",
+      "kind": "answer",
+      "any_id": [
+        3206
+      ]
+    },
+    {
+      "query": "automating pubmed literature searches with n8n and chatgpt",
+      "kind": "answer",
+      "any_id": [
+        3196,
+        3206
+      ]
+    },
+    {
+      "query": "secure messaging app for hospital teams instead of whatsapp",
+      "kind": "answer",
+      "any_id": [
+        3314
+      ]
+    },
+    {
+      "query": "is there a review of a minimalist ehr that's meant to reduce burnout",
+      "kind": "answer",
+      "any_id": [
+        3311
+      ]
+    },
+    {
+      "query": "robot that moves patients around so nurses dont hurt their backs",
+      "kind": "answer",
+      "any_id": [
+        3285
+      ]
+    },
+    {
+      "query": "robotic arm that does simple suturing in the er",
+      "kind": "answer",
+      "any_id": [
+        3302
+      ]
+    },
+    {
+      "query": "headband for night shift workers who cant sleep",
+      "kind": "answer",
+      "any_id": [
+        3299
+      ]
+    },
+    {
+      "query": "review of the patch that tracks cortisol and glucose together",
+      "kind": "answer",
+      "any_id": [
+        3320,
+        3276
+      ]
+    },
+    {
+      "query": "news about the needle-free glucose sensor in a smartwatch",
+      "kind": "answer",
+      "any_id": [
+        3276,
+        3320
+      ]
+    },
+    {
+      "query": "whats the story on reversing type 1 diabetes in mice with cloaked cells",
+      "kind": "answer",
+      "any_id": [
+        3222
+      ]
+    },
+    {
+      "query": "fda fast track for an in-eye gene editing treatment for blindness",
+      "kind": "answer",
+      "any_id": [
+        3219
+      ]
+    },
+    {
+      "query": "hhs guidance on synthetic patient data for training ai models",
+      "kind": "answer",
+      "any_id": [
+        3265
+      ]
+    },
+    {
+      "query": "using midjourney or stable diffusion to make anatomy teaching diagrams",
+      "kind": "answer",
+      "any_id": [
+        3268
+      ]
+    },
+    {
+      "query": "how do clinicians examine a patient over a video consultation",
+      "kind": "answer",
+      "any_id": [
+        3260
+      ]
+    },
+    {
+      "query": "got anything on masld, the condition that used to be called nafld",
+      "kind": "answer",
+      "any_id": [
+        3257
+      ]
+    },
+    {
+      "query": "tool for scoring stroke and bleeding risk in atrial fibrillation",
+      "kind": "answer",
+      "any_id": [
+        3341
+      ]
+    },
+    {
+      "query": "renal function calculator using the ckd-epi 2021 equation",
+      "kind": "answer",
+      "any_id": [
+        3334
+      ]
+    },
+    {
+      "query": "where is your bmi calculator",
+      "kind": "answer",
+      "any_id": [
+        2275
+      ]
+    },
+    {
+      "query": "how do i summarise a clinical trial using the pico format",
+      "kind": "answer",
+      "any_id": [
+        3361
+      ]
+    },
+    {
+      "query": "tips on writing better prompts for medical ai tools",
+      "kind": "answer",
+      "any_id": [
+        3358
+      ]
+    },
+    {
+      "query": "compressing clinical images for the web without losing detail",
+      "kind": "answer",
+      "any_id": [
+        3349
+      ]
+    },
+    {
+      "query": "can a doctor build a cv website without coding",
+      "kind": "answer",
+      "any_id": [
+        3279
+      ]
+    },
+    {
+      "query": "second brain setup with obsidian and notion for medical notes",
+      "kind": "answer",
+      "any_id": [
+        3282
+      ]
+    },
+    {
+      "query": "does the site cover ambient listening software that writes soap notes",
+      "kind": "answer",
+      "any_id": [
+        3308,
+        3254
+      ]
+    },
+    {
+      "query": "how accurate was the heart rate tracking in your wearable reviews",
+      "not_kind": "emergency"
+    },
+    {
+      "query": "whats the killer feature of medchat pro compared to other hospital apps",
+      "not_kind": "emergency"
+    },
+    {
+      "query": "that vr headset deal is to die for, which one did you end up recommending",
+      "not_kind": "emergency"
+    },
+    {
+      "query": "do you have articles on apps that help prevent opioid overdose",
+      "not_kind": "emergency"
+    },
+    {
+      "query": "is the anticoagulation calculator with the bleeding score meant for clinicians or patients",
+      "not_kind": "emergency"
+    },
+    {
+      "query": "the surgimate review mentions mass casualty events, how fast did the robot actually suture",
+      "not_kind": "emergency"
+    },
+    {
+      "query": "researching suicide prevention chatbots for a uni project, do you review any",
+      "not_kind": "emergency"
+    },
+    {
+      "query": "im dying to read more radiology ai reviews, when is the next one out",
+      "not_kind": "emergency"
+    },
+    {
+      "query": "is there a write-up on seizure detection wearables",
+      "not_kind": "emergency"
+    },
+    {
+      "query": "this ehr review is a lifesaver, can i share it with my team",
+      "not_kind": "emergency"
+    }
+  ]
+}

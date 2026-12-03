@@ -1,131 +1,149 @@
 # Roadmap
 
-**Status:** forward-looking plan. Nothing in the **Planned** phases is built or measured yet. A phase is complete only when its exit criteria have evidence (test output, monitoring data, restore records), not when code or a diagram exists.
+**Last reviewed:** 4 December 2026.
 
-**Last reviewed:** 24 September 2026.
+Organised as **done**, **in progress** and **planned**, latest first. A milestone is done only when its exit criteria have evidence (test output, monitoring data, restore records), not when code or a diagram exists. Nothing under **Planned** is built or measured.
 
-## Where the project is today
+Scaling stages: [SCALABILITY-AND-RELIABILITY.md](SCALABILITY-AND-RELIABILITY.md). Availability objectives and error budget: [SERVICE-LEVELS.md](SERVICE-LEVELS.md). System design: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Current stage at a glance
 
 | Area | State |
 |---|---|
-| Native Elementor Free publication | Live and verified (editor round trip, 13 browser scenarios, 21 HTTP/security checks, MFA, 141-file deployment parity). |
-| Owner visual acceptance | Pending. |
-| Capacity | Single origin, single database. Origin HTML cache implemented. **No production load test.** |
-| Availability | No external monitoring window yet. **99% is a target, not a result.** |
-| Legal | Demonstration mode: no analytics, ads, affiliates, newsletter, public accounts or health-data collection. Operator identity not yet assigned for a commercial launch. |
-| CI | Workflows exist but are manual and guarded (`HEALTHCODE_ACTIONS_ENABLED`). |
-
-## Phase overview
+| Publication | Native WordPress 7.1 / PHP 8.5 with Elementor Free 4.2.4 and the `healthcode-native` plugin, live and verified (editor round trip, 13/13 browser interactions, 21/21 HTTP/security checks, MFA, release parity 129/129 files). |
+| Content | Imported library articles await editorial verification and are served `noindex`. The browser tools are educational and not clinically validated. |
+| Capacity | **Stage 0:** single origin behind Cloudflare with an origin page cache and anonymous limits. Origin components measured on temporary cloud machines; the full public path has not been load-tested. **1M+ concurrent readers is an architecture target, not a result.** |
+| Availability | 99% monthly objective defined; the probe starts measuring once it runs on the default branch. **No measured availability figure exists yet.** |
+| Backups | Daily scheduled backups (RPO ≤ 24 h) with 7/4/3 retention; isolated restore of 68 pages and 156 layouts verified. Full timed recovery drill pending. |
+| Legal | No analytics, ads, affiliates, newsletter, public accounts or health-data collection. A legal operator has not yet been named. |
 
 ```mermaid
 flowchart LR
-    P0[Phase 0<br/>Foundation<br/>DONE] --> P1[Phase 1<br/>Observability +<br/>99% SLO window]
-    P1 --> P2[Phase 2<br/>Edge delivery<br/>10k–100k readers]
-    P2 --> P3[Phase 3<br/>Redundant origin<br/>+ database HA]
-    P3 --> P4[Phase 4<br/>1M-reader<br/>qualification]
-    P1 --> L[Track L<br/>Legal + commercial<br/>activation]
-    P1 --> Q[Track Q<br/>Quality + CI]
+    S0["Stage 0<br/>single origin + origin cache<br/>LIVE"] --> M1["SLO measurement<br/>99% objective<br/>IN PROGRESS"]
+    M1 --> S1["Stage 1<br/>edge HTML cache + shield<br/>10k–100k readers"]
+    S1 --> S2["Stage 2<br/>stateless nodes, managed DB,<br/>Redis, object storage,<br/>admin origin · 99.9% stretch"]
+    S2 --> S3["Stage 3<br/>static pre-rendering,<br/>multi-region failover<br/>1M+ readers"]
+    M1 --> L["Track L<br/>legal + editorial activation"]
+    M1 --> Q["Track Q<br/>quality + CI"]
 ```
 
-## Phase 0: Foundation (complete)
+## In progress
 
-- Native Elementor Free migration with zero HTML widgets; editable header and footer.
-- Security baseline: MFA, disabled XML-RPC/application passwords/author enumeration, CSP with script hashes, login rate limiting, path denial.
-- Origin anonymous HTML cache with private bypass.
-- Tested backup and isolated restore; routing rollback; SHA256 deployment parity.
-- US/EU applicability research and demonstration feature gates.
+| Item | Detail | Exit evidence |
+|---|---|---|
+| Uptime probe on the default branch | `.github/workflows/uptime.yml` (every 15 minutes, one location) and `scripts/slo_report.py` take effect once the pending pull request is merged. Dependabot settings take effect at the same time. | First scheduled run recorded. |
+| First 30-day availability window | Starts with the first scheduled probe. | `slo_report.py` output published whether or not it meets 99%, with monitoring gaps shown separately. |
+| Site guide evaluation | Held-out first-run rates are regression floors, not quality claims. Set 3 (never tuned against): emergency 21/30, medical 29/30, answer 26/30, not-emergency 9/10. | Set 4, written fresh, after any pattern tuning against set 3. |
+| Editor review of SEO drafts | Three drafts produced by `scripts/draft_articles.py` are unverified and `noindex`. | Editorial sign-off under the editorial policy. |
 
-## Phase 1: Observability and the 99% SLO window (planned, next)
+### Pending owner items
 
-**Goal:** know the real availability and performance of the live site.
+These need the owner's decision or access; they are listed without priority.
+
+| Item | Why it matters |
+|---|---|
+| Naming a legal operator | Required before any commercial use, operator-specific policies, and a decision on the residual GDPR Art. 9 risk of "Ask AI" ([legal/COMPLIANCE-REGISTER.md](legal/COMPLIANCE-REGISTER.md)). |
+| Completing editorial verification of the imported library | Articles stay `noindex` and unverified until claim checks, authorship and image rights are reviewed. |
+| Owner visual acceptance | Final sign-off on the native rendering of the approved design. |
+| Removing retired legacy Cloudflare resources | Takes the legacy static snapshot and the still-reachable retired chatbot Worker offline. |
+| A dedicated capped AI key per environment | Limits the cost and blast radius of a leaked or misused key. |
+| Rotating the server root credential | Routine credential hygiene. |
+
+## Planned
+
+Ordered by intended sequence. Every stage needs a written cost estimate and explicit budget approval before anything paid is created; no resource is provisioned by this roadmap.
+
+### SLO milestones
+
+| Milestone | Exit evidence |
+|---|---|
+| Second independent probe location and log-based error rate | Two locations reporting; 5xx rate from gateway logs. |
+| Origin metrics | CPU, memory, PHP workers, database connections, cache HIT ratio, p50/p95/p99 latency. |
+| Burn-rate alerting | Fast-burn alert (more than 10% of the monthly budget in 24 h) beyond today's GitHub issue. |
+| Timed full recovery drill | Measured end-to-end RTO and achieved RPO recorded; quarterly thereafter ([BACKUP-AND-DISASTER-RECOVERY.md](BACKUP-AND-DISASTER-RECOVERY.md)). |
+| Automated, encrypted off-site backups | Needs a paid or owner-provided storage target. |
+| Public status page | Incidents and maintenance published honestly. |
+| 99.9% stretch objective | Only after Stage 2, with one-minute probes from two or more locations and one full measured window. |
+
+### Stage 1: edge HTML caching and origin shield (target 10k–100k concurrent readers)
 
 | Work item | Detail |
 |---|---|
-| External synthetic probes | At least two independent locations; check TLS validity, HTTP status and a page marker within a deadline. |
-| SLO dashboard | Rolling 30-day success ratio against the 99% target; show monitoring gaps separately. |
-| Alerting | Page on sustained probe failure; ticket on error-budget burn rate. See [INCIDENT-RESPONSE.md](INCIDENT-RESPONSE.md). |
-| Origin metrics | CPU, memory, PHP workers, DB connections, cache HIT ratio, p50/p95/p99 latency. |
-| Public status page | Publish incidents and maintenance honestly. |
-| Restore drill cadence | Quarterly isolated restore with timed RTO/RPO ([BACKUP-AND-DISASTER-RECOVERY.md](BACKUP-AND-DISASTER-RECOVERY.md)). |
-| Housekeeping | Remove the duplicate `Strict-Transport-Security` header observed on 24 September 2026 (it is sent twice with the same value; harmless but untidy). |
+| Cache rules | Cloudflare rules that cache anonymous HTML with the same bypass rules as the gateway (cookies, authorization, query strings, admin, login, REST, previews, private routes). |
+| Cache-busting on publish | Plugin hook purges changed URLs at the edge and the gateway, together with Elementor CSS regeneration; purge token scoped to cache purge only. |
+| Origin shield | Tiered caching so edge locations fetch from an upper tier, not the origin. |
+| Cache safety tests | Bypass, poisoning, purge and invalidation tests. |
+| Staging load test | 10k then 100k workloads through Cloudflare on a staging copy, never the shared host. |
 
-**Exit criteria:** 30 consecutive days of external probe data; the measured SLI is published whether or not it meets 99%; one timed restore drill recorded.
+**Exit criteria:** measured edge hit ratio and origin request rate; thresholds pass at both workloads with a published report (release hash, duration, geography, errors, latency percentiles, generator saturation).
 
-## Phase 2: Edge delivery, 10k–100k concurrent readers (planned)
-
-**Goal:** anonymous readers are served from the CDN edge, not PHP.
+### Stage 2: stateless web nodes and managed data services
 
 | Work item | Detail |
 |---|---|
-| Choose the publication strategy | Either (a) CDN HTML caching with strict bypass rules, or (b) a static snapshot generated from WordPress on publish. Elementor stays the authoring tool in both. |
-| Cache safety tests | Cookie/authorization/query bypass, cache poisoning, purge and invalidation. |
-| Asset strategy | Immutable versioned assets; separate media budget for the hero film; image sizing. |
-| Edge security | WAF managed rules and bot controls reviewed for false positives. |
-| Load test (10k) | Authorized, gradual k6 test against a production-like **staging** environment, never the shared live host. |
+| Shared state | Uploads to object storage behind the CDN; Redis persistent object cache; WP-Cron run by one scheduler. |
+| Web pool | Two or more identical nodes behind a health-checked load balancer; edge-level anonymous rate limits. |
+| Database | Managed MySQL with a replica and tested failover. |
+| Admin origin | Separate editor hostname, isolated from reader traffic. |
+| Failure drills | Kill a node, fail the primary, lose Redis, roll back a bad release, each under load on staging. |
 
-**Exit criteria:** k6 thresholds pass at the 10k workload defined in [`capacity-plan.json`](../wordpress-native/data/capacity-plan.json) with a published report (release hash, duration, geography, errors, latency percentiles, generator saturation). Edge hit ratio is measured, not assumed.
+**Exit criteria:** failure drills recorded with observed downtime and data loss; RTO/RPO targets met in two consecutive drills.
 
-## Phase 3: Redundant origin and database high availability (planned)
-
-**Goal:** losing one origin or the database primary does not take the site down.
+### Stage 3: static pre-rendering and multi-region failover (target 1M+ concurrent readers)
 
 | Work item | Detail |
 |---|---|
-| Shared state | Move uploads to object storage and sessions/object cache off local disk before adding replicas. |
-| Origin pool | Two or more origins behind health-checked load balancing. |
-| Database | Primary/replica with tested failover, or a managed database with a documented recovery point. |
-| Authoring isolation | The editor path is protected from reader traffic spikes. |
-| Failure drills | Kill one origin, fail the database primary and roll back a bad deploy, each under load. |
+| Static pipeline | Adapt `scripts/export_static_site.py` (11 offline tests today; not yet run against the native site) for incremental, validated, versioned bundles with atomic switch-over and rollback. |
+| Headers at the edge | Reproduce CSP with script hashes and the other security headers in CDN configuration. |
+| Multi-region origin/admin | Warm standby in a second region with a cross-region database replica. |
+| Capped dynamic endpoints | "Ask AI" behind edge rate limits with its own budget, quotas and SLI; any budget increase needs owner approval and a spending cap. |
+| Qualification | Staged ramps 100k → 250k → 500k → 1M on staging with cold-cache, purge-storm and origin-failure scenarios; written CDN provider confirmation of limits and terms. |
 
-**Exit criteria:** failure drills recorded with observed downtime; RTO/RPO targets met in at least two consecutive drills.
+**Exit criteria:** a published qualification report at each step. "Handles 1M concurrent readers" may be stated only for the configuration and workload that passed.
 
-## Phase 4: 1M concurrent-reader qualification (planned)
-
-**Goal:** evidence, not assertion, that the delivery path handles the target.
-
-The illustrative model estimates about **266,667 edge requests/second, 2,667 origin requests/second and 133 Gbit/second** at one million readers. These figures come from assumptions (30 s page interval, 8 requests per page, 99% edge hit ratio, 500 kB per view), not measurements. See [SCALABILITY-AND-RELIABILITY.md](SCALABILITY-AND-RELIABILITY.md).
-
-| Work item | Detail |
-|---|---|
-| Provider review | Written confirmation of CDN plan limits, bandwidth terms and burst handling at this volume. |
-| Distributed load generation | Multi-region generators with enough capacity to avoid saturating the test itself. |
-| Staged ramps | 100k → 250k → 500k → 1M, with cold-cache, purge-storm and origin-failure scenarios at each step. |
-| Media | Separate test for hero film delivery; consider adaptive or poster-only delivery at peak. |
-
-**Exit criteria:** a published qualification report at each step. The words "handles 1M concurrent readers" may be used only for the configuration and workload that passed.
-
-**Cost warning:** Phases 2–4 require paid infrastructure and load-generation capacity. No resource is provisioned by this roadmap. Each phase needs a written cost estimate and explicit budget approval first.
-
-## Track L: Legal and commercial activation (planned; per feature)
+### Track L: legal and editorial activation (per feature)
 
 Each item stays **off** until its gate in [legal/COMPLIANCE-REGISTER.md](legal/COMPLIANCE-REGISTER.md) is satisfied.
 
-1. Assign the legal operator, establishment, and privacy/accessibility/corrections contacts.
-2. Replace demonstration notices with operator-specific policies (templates in [legal/](legal/)); obtain qualified legal review.
-3. Editorial verification: claim checks, authorship, image rights, and a corrections log before any article is indexed as verified.
-4. Analytics or advertising: data-flow map, consent mechanism with real pre-consent blocking, and processor contracts.
+1. Name the legal operator, establishment, and privacy/accessibility/corrections contacts.
+2. Replace the current-stage notices with operator-specific policies (templates in [legal/](legal/)); obtain qualified legal review.
+3. Editorial verification: claim checks, authorship, image rights and a corrections log before any article is indexed as verified.
+4. Analytics or advertising: data-flow map, consent mechanism with real pre-consent blocking, processor contracts.
 5. Newsletter: permission basis, unsubscribe, suppression and retention.
 6. Public accounts: authorization tests, recovery, deletion/export, abuse controls.
-7. Any health-data collection or AI model integration: regulatory qualification (HIPAA, FTC HBNR, state health-data laws, GDPR Art. 9, EU AI Act, MDR/FDA), a DPIA and contracts.
+7. Any health-data collection or further AI integration: regulatory qualification (HIPAA, FTC HBNR, state health-data laws, GDPR Art. 9, EU AI Act, MDR/FDA), a DPIA and contracts. **Partly addressed for "Ask AI":** AI Act Art. 50 disclosure and labelling are in place; the GDPR Art. 9 / Washington MHMDA risk is mitigated but not resolved and needs the operator's decision before commercial use.
 
-## Track Q: Quality and CI (planned)
+### Track Q: remaining quality items
 
 | Item | Detail |
 |---|---|
-| Activate CI | Set `HEALTHCODE_ACTIONS_ENABLED=true` after reviewing runner minutes and billing; run the security workflow on every pull request. |
-| Pin actions by SHA | Replace version tags with commit SHAs for supply-chain integrity. |
-| Node runtime | CI pins Node 20, which has reached end of life; move to the current LTS line. |
-| Fix the AskMe test harness | `workers/askme/test/content-search.test.mjs` fails under plain Node because the JSON import lacks `with { type: "json" }` and the generated index is not committed. See [DEFECT-LOG.md](../DEFECT-LOG.md). |
-| Legacy lint debt | Eight Ruff findings remain in unchanged legacy scripts. |
-| Machine-specific paths | `scripts/publish-static-site.ps1` and `scripts/export-healthcode-pages.ps1` contain absolute local paths; move them to configuration. |
-| AskMe / legacy snapshot | Decide: decommission `healthcodeanalysis.pages.dev` and the AskMe Worker, or restrict CORS and add rate limiting. It is currently public. |
-| Trusted proxy config | Move the production `trusted_proxy_cidrs` value into the typed environment and `.env.example`. |
-| Docker port binding | `docker/docker-compose.yml` publishes local database/admin ports on all interfaces; bind them to `127.0.0.1`. |
 | Accessibility audit | Manual screen-reader and physical-device review against WCAG 2.2 AA. |
-| Resume Dependabot | Dependabot is paused (`open-pull-requests-limit: 0`); resume once CI can validate update pull requests. |
+
+## Done
+
+Latest first.
+
+| Date | Item | Evidence |
+|---|---|---|
+| 4 Dec 2026 | "Ask AI" site guide answers deployed | Optional, offered only after the guide finds matching pages; gateway limits (6/min per address, 2 concurrent) and server caps (10/hour per client, 300/day, $0.16/day); zero data retention requested; disable switch. Held-out set 3 re-run against the final code passed 60/60 ([tests/README.md](../tests/README.md)); release parity 129/129; live checks passed. |
+| 4 Dec 2026 | SEO drafting tool | `scripts/draft_articles.py` writes unverified, `noindex` drafts and never publishes; first run 3 drafts for $0.0765; a provider failure stops the run and keeps the summary. |
+| 4 Dec 2026 | Held-out evaluation sets 2 and 3 | Added; set 3 never tuned against. |
+| 4 Dec 2026 | Daily backup timer and off-server restore | First run about 28 s; off-server copy checksum-verified; isolated restore of 68 pages and 156 layouts; database restore about 13 s. |
+| 4 Dec 2026 | Anonymous cache-bypass limits | 2 r/s per client (burst 20), 8 concurrent; live burst returned 13×200 / 47×429 while cached pages kept serving. |
+| 4 Dec 2026 | Local load probe | Cached about 620–720 req/s without errors up to 50 workers ([SCALABILITY-AND-RELIABILITY.md](SCALABILITY-AND-RELIABILITY.md)). |
+| 4 Dec 2026 | Uptime probe and SLO report written | One location, every 15 minutes; failures open an incident issue; measurement starts on the default branch. |
+| 4 Dec 2026 | Duplicate HSTS header fixed | Caddy is the single owner; verified once per response on HTML, static assets and login. |
+| 4 Dec 2026 | Elementor lazy-load script and CSP | The plugin disables Elementor's background lazy-load, so the blocked inline script is no longer printed. |
+| 4 Dec 2026 | Dependabot resumed | CI ran green on pull requests; limit of 5 open pull requests per ecosystem; effective on the default branch. |
+| 3 Dec 2026 | Origin-component load test | Temporary cloud VMs, about $0.19: cached about 1,390 req/s at 0.5 gateway CPU and about 6,000 at 2 CPUs; uncached PHP 3.7–4.3 req/s with 1 web CPU, 12–14 with 4. Public path not represented. |
+| 3 Dec 2026 | Retired chatbot Worker source removed | Source and CI deploy job removed from the repository; deployed resources await removal (pending owner item). |
+| Earlier | CI activated | CI and native security gates on pushes to `main` and on pull requests, behind the `HEALTHCODE_ACTIONS_ENABLED` kill switch; actions pinned by SHA; Node LTS. |
+| Earlier | Hygiene | Legacy Ruff findings fixed; machine-specific publishing scripts removed; local Docker ports bound to loopback; `TRUSTED_PROXY_CIDRS` validated in the typed deployment environment. |
+| Earlier | Foundation | Native Elementor Free migration with zero HTML widgets; MFA, disabled XML-RPC/application passwords/author enumeration, CSP with script hashes, login rate limiting, path denial; origin anonymous HTML cache with private bypass; tested backup and isolated restore; routing rollback; SHA-256 release parity; US/EU applicability research and feature gates. |
 
 ## Change control
 
-- The roadmap is updated in the same pull request that completes or changes a phase.
+- The roadmap is updated in the same pull request that completes or changes a milestone.
 - A changed workload, business model or data flow reopens the relevant security, privacy and capacity assumptions.
 - A **Planned** item never becomes a claim in the README, proposals or marketing without its exit evidence.
+- Earlier versions of this roadmap used phase numbers; "Phase 1" (observability) corresponds to the SLO milestones above, and "Phases 2–4" to Stages 1–3.

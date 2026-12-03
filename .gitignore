@@ -155,3 +155,11 @@ PROJECT-DOSSIER.md
 
 # Local scratch output (may contain private correspondence) — never commit
 /out.txt
+
+# Private planning and learning material (Rules 21, 25)
+/TASKS.md
+/study/
+/AGENTS.md
+
+# AI article drafts for editorial review (never published from here)
+/drafts/

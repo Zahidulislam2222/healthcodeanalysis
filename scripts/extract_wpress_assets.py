@@ -3,7 +3,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "healthcodeanalysis-com-20260408-134414-6x2yr0zixkut.wpress"
 PAGES = ROOT / "pages-demo"
@@ -38,7 +37,9 @@ def archive_index():
 
 def referenced_paths(text: str) -> set[str]:
     paths = set()
-    for match in re.finditer(r"https://healthcodeanalysis\.pages\.dev/((?:wp-content|wp-includes)/[^'\" )<>\s]+)", text):
+    for match in re.finditer(
+        r"https://healthcodeanalysis\.pages\.dev/((?:wp-content|wp-includes)/[^'\" )<>\s]+)", text
+    ):
         path = match.group(1).replace("&amp;", "&")
         path = re.split(r"[?#]", path)[0]
         if path:
@@ -111,7 +112,7 @@ def main() -> None:
             missing.add(path)
 
     print(f"Extracted {extracted} archive assets")
-    print(f"Copied HealthCode design assets")
+    print("Copied HealthCode design assets")
     if missing:
         print("Missing assets:")
         for path in sorted(missing):

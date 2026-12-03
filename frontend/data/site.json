@@ -70,15 +70,15 @@
     "reading_empty": "A little space for your next big idea.",
     "reading_description": "Save a story anywhere in the library and find it here. Your list stays on this device.",
     "assistant_title": "Ask the library",
-    "assistant_description": "Discover articles and tools from this collection. Search runs on your device.",
-    "assistant_placeholder": "What would you like to explore?",
-    "assistant_empty": "I couldn’t find a close match. Try a topic such as radiology, research, or wearables.",
+    "assistant_description": "A guide to the pages published here. Its matching runs on your device and is not AI. For some questions you can choose to ask an AI model for a short written answer, which is always labelled. It cannot give medical advice.",
+    "assistant_placeholder": "Ask about a topic, tool or page…",
+    "assistant_empty": "I couldn’t find a close match on this site. Try a topic such as radiology, wearables or kidney function. If this is about someone’s health right now, contact a clinician or, in an emergency, 911 (US) or 112 (EU).",
     "assistant_intro": "Start with a question or a topic. I’ll find relevant reading in the library.",
     "assistant_error": "The library couldn’t load. Check your connection and try again.",
     "copied": "Copied to clipboard",
     "copy_error": "Copy unavailable. Select the text and copy it manually.",
-    "demo": "Editorial demo",
-    "demo_notice": "This is an editorial demonstration. Imported articles and product reviews have not been independently verified. Check important claims against primary sources before relying on them.",
+    "demo": "Pending review",
+    "demo_notice": "Imported articles and product reviews have not yet been independently verified. Check important claims against primary sources before relying on them.",
     "tool_notice": "Educational use only. These tools do not diagnose conditions or recommend treatment. Inputs are processed locally and are not stored.",
     "save": "Save for later",
     "unsave": "Remove saved story",
@@ -96,7 +96,30 @@
     "image_download": "Download optimized image ↗",
     "tool_error": "This tool could not process those inputs.",
     "category_eyebrow": "EXPLORE A TOPIC",
-    "category_description": "A closer look through the HealthCode collection."
+    "category_description": "A closer look through the HealthCode collection.",
+    "assistant_send": "Ask",
+    "assistant_clear": "Start over",
+    "assistant_you": "You",
+    "assistant_guide": "Site guide",
+    "assistant_answer": "Here is what I found on this site:",
+    "assistant_greeting": "Hello. I can point you to articles, reviews, tools and policy pages on this site. What are you looking for?",
+    "assistant_help": "I’m an automated site guide, not a person. I match your words against pages published here and link to them; that part is not AI. When I find related pages, you can choose “Ask AI” to get a short AI-written answer based on them. I can’t give medical advice, read personal results or contact anyone for you.",
+    "assistant_medical": "I can’t give medical advice, interpret personal symptoms or results, or suggest doses. Please ask a qualified clinician or pharmacist. If this is happening now or symptoms are severe or sudden, call 911 (US) or 112 (EU); in the US, call or text 988 for a mental-health crisis. General reading on this site, not advice for you:",
+    "assistant_emergency": "I can’t help with emergencies. If someone may be in danger, call your local emergency number now (911 in the US, 112 in the EU). If you are thinking about suicide or self-harm in the US, call or text 988.",
+    "assistant_contact": "This site does not have a staffed inbox yet, so I can’t pass messages to a person. The contact page explains how contact works for this site:",
+    "assistant_too_long": "That question is too long for me. Please shorten it to a few key words.",
+    "assistant_limit": "This conversation has reached its length limit. Choose Start over to continue.",
+    "assistant_disabled": "The site guide is turned off. Use Search to find pages.",
+    "assistant_safety": "Not for emergencies: if someone may be in danger, call 911 (US) or 112 (EU) now. In the US, call or text 988 if you are thinking about suicide or self-harm.",
+    "assistant_ai_offer": "Want a short written answer based on these pages? You can ask an AI model.",
+    "assistant_ai_button": "Ask AI",
+    "assistant_ai_notice": "Sends only your question and the matching page text to OpenRouter and the model provider, with zero data retention requested. This site does not store your question; it keeps only a one-way hash of your network address for up to two days to enforce limits. Do not include health details, names or contact details. AI answers can be wrong.",
+    "assistant_ai_label": "AI answer · may be wrong",
+    "assistant_ai_working": "Writing an answer…",
+    "assistant_ai_unavailable": "AI answers are unavailable right now. The pages above are the closest match. If someone may be in danger, call 911 (US) or 112 (EU) now; in the US, call or text 988.",
+    "assistant_ai_limited": "You have reached the limit for AI answers for now. The pages above are the closest match. If someone may be in danger, call 911 (US) or 112 (EU) now; in the US, call or text 988.",
+    "assistant_ai_stop": "Stop",
+    "assistant_ai_stopped": "Stopped. The pages above are the closest match."
   },
   "sections": {
     "latest_eyebrow": "THE READING ROOM",
@@ -132,7 +155,7 @@
     "reviews": {
       "eyebrow": "TECHSCOPE REVIEWS",
       "title": "Beyond the\nfirst impression.",
-      "description": "A closer look at medical software, wearables, and emerging technology. Explore our demonstration review collection.",
+      "description": "A closer look at medical software, wearables, and emerging technology. Explore our review collection; reviews are pending editorial verification.",
       "group": "reviews"
     },
     "toolbox": {
@@ -168,11 +191,11 @@
         },
         {
           "heading": "Built for exploration.",
-          "text": "This edition is a working editorial and technology demonstration. It showcases a content publishing system, a browsable knowledge library, and local research tools. It is not a healthcare provider, and it does not offer diagnosis or treatment."
+          "text": "This edition brings together an editorial publishing system, a browsable knowledge library and local research tools. HealthCode Analysis is not a healthcare provider, and it does not offer diagnosis or treatment."
         },
         {
           "heading": "A thoughtful lens.",
-          "text": "Imported demonstration stories are clearly identified. Product claims and clinical information should be checked against original research, official product documentation, and qualified professional advice."
+          "text": "Imported stories that are awaiting editorial verification are clearly labelled. Product claims and clinical information should be checked against original research, official product documentation, and qualified professional advice."
         }
       ]
     },
@@ -213,10 +236,10 @@
     "affiliate-disclosure": {
       "eyebrow": "EDITORIAL TRANSPARENCY",
       "title": "Context matters.\nSo does disclosure.",
-      "description": "A clear boundary between demonstration and evidence.",
+      "description": "A clear boundary between unverified content and evidence.",
       "body": [
         {
-          "heading": "Demonstration content",
+          "heading": "Content awaiting verification",
           "text": "The imported review collection is retained to demonstrate editorial layouts and publishing behavior. Review scores, testing claims, product availability, and performance statements have not been independently verified."
         },
         {
@@ -276,7 +299,7 @@
         "number": "02",
         "word": "Question.",
         "title": "Look closer at the technology.",
-        "text": "A different lens on wearables, software, and emerging devices. Read the demo review collection with a critical eye.",
+        "text": "A different lens on wearables, software, and emerging devices. Read the review collection with a critical eye; reviews are pending editorial verification.",
         "url": "/reviews/"
       },
       {
