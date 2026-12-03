@@ -79,6 +79,7 @@ After rotation, update the environment/secret store, redeploy, verify, and recor
 | TLS certificate expiry | < 14 days → ticket |
 | Origin CPU / memory | > 85% for 10 min → ticket |
 | Login 429 rate | Spike above baseline → review |
+| Anonymous 429 rate (cache-bypass limit) | Sustained 429s for anonymous uncached requests mean a flood or a misbehaving client; cached pages keep serving. If legitimate traffic is hit, raise `anonymous_dynamic_*` in `wordpress-native/data/delivery.json`, rebuild with `--environment` and redeploy |
 | Disk usage | > 80% → ticket |
 
 ## 8. Retained components

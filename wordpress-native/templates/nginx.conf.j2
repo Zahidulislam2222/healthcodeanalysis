@@ -30,11 +30,23 @@ http {
         ~^/(wp-admin|wp-login\.php|wp-json|wp-cron\.php|xmlrpc\.php|my-reading-list)(/|$) 1;
     }
     map "$private_method$private_cookie$private_auth$private_query$private_path" $skip_cache { default 1; "00000" 0; }
+    map $uri $static_asset {
+        default 0;
+        ~*\.(?:css|js|mjs|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf)$ 1;
+    }
+    # Anonymous requests that bypass the cache and are not static files reach PHP, which has one
+    # CPU. Measured locally (2026-12-04): ~4-5 such pages/s saturate it, so any query string could
+    # flood the origin. They are limited per client and in total; cached pages, static files and
+    # signed-in editors are not affected. Values live in data/delivery.json.
+    map "$private_cookie$private_auth$skip_cache$static_asset" $anonymous_dynamic_client { default ""; "0010" $binary_remote_addr; }
+    map "$private_cookie$private_auth$skip_cache$static_asset" $anonymous_dynamic_all { default ""; "0010" "origin"; }
     # Only the explicitly configured host proxy may supply this overwritten header.
     real_ip_header X-HealthCode-Client-IP;
     real_ip_recursive off;
 {% for network in delivery.trusted_proxy_cidrs %}    set_real_ip_from {{ network }};
 {% endfor %}    limit_req_zone $binary_remote_addr zone=login:1m rate={{ delivery.login_requests_per_minute }}r/m;
+    limit_req_zone $anonymous_dynamic_client zone=anonymous_dynamic:10m rate={{ delivery.anonymous_dynamic_requests_per_second }}r/s;
+    limit_conn_zone $anonymous_dynamic_all zone=anonymous_dynamic_total:1m;
     # Container-loopback process check; never published on the host or public server.
     server { listen 127.0.0.1:8081; location / { return 200 'gateway ready'; } }
     server {
@@ -60,6 +72,10 @@ http {
             proxy_cache off;
         }
         location / {
+            limit_req zone=anonymous_dynamic burst={{ delivery.anonymous_dynamic_burst }} nodelay;
+            limit_conn anonymous_dynamic_total {{ delivery.anonymous_dynamic_concurrency }};
+            limit_req_status 429;
+            limit_conn_status 429;
             proxy_pass http://{{ delivery.upstream }};
             proxy_set_header Host $http_host;
             proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;

@@ -125,7 +125,7 @@ Each item stays **off** until its gate in [legal/COMPLIANCE-REGISTER.md](legal/C
 | Docker port binding | **Done:** `docker/docker-compose.yml` ports bind to `127.0.0.1` only. |
 | Accessibility audit | Manual screen-reader and physical-device review against WCAG 2.2 AA. |
 | Resume Dependabot | Dependabot is paused (`open-pull-requests-limit: 0`); resume once CI has run green and can validate update pull requests. |
-| Elementor lazy-load script and CSP | **Deferred:** Elementor prints an inline lazy-load script that the hash-based CSP blocks. No measured effect on the homepage (no backgrounds suppressed), but it logs a console CSP error. |
+| Elementor lazy-load script and CSP | **Resolved 4 December 2026:** the plugin disables Elementor's background lazy-load, so the blocked inline script and its background-hiding CSS are no longer printed. |
 | Site guide evaluation | Held-out first-run rates are regression floors, not quality claims. After any pattern tuning, write a fresh held-out set rather than tuning against the existing one. |
 
 ## Change control

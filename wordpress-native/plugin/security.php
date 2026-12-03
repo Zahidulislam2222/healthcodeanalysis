@@ -51,6 +51,10 @@ add_action( 'send_headers', function () {
     }
     // Strict-Transport-Security is owned by the TLS edge (templates/site.caddy.j2); sending it here duplicated it.
 } );
+// Elementor's background lazy-load prints a raw inline <script> (not registered through WordPress,
+// so it cannot be hashed above) and CSS that hides later container backgrounds until that script
+// runs. Under the strict CSP the script is blocked; disabling the feature removes both halves.
+add_filter( 'pre_option_elementor_lazy_load_background_images', function () { return '0'; } );
 add_filter( 'xmlrpc_enabled', '__return_false' );
 add_filter( 'wp_is_application_passwords_available', '__return_false' );
 add_filter( 'comments_open', '__return_false', 20 );

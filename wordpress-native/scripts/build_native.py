@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 
 from bs4 import BeautifulSoup, NavigableString, Tag
-from jinja2 import Environment, FileSystemLoader, select_autoescape
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from native_settings import NativeEnvironment
 from style_scope import scope_stylesheet
 
@@ -247,7 +247,9 @@ def build(environment: Path | None = None):
     (PLUGIN / "data/config.json").write_text(json.dumps(CONFIG["client"]), encoding="utf-8")
     (PLUGIN / "data/tools.json").write_text(json.dumps(TOOLS), encoding="utf-8")
     gateway_env = Environment(
-        loader=FileSystemLoader(ROOT / "wordpress-native/templates"), autoescape=select_autoescape(["html", "xml"])
+        loader=FileSystemLoader(ROOT / "wordpress-native/templates"),
+        autoescape=select_autoescape(["html", "xml"]),
+        undefined=StrictUndefined,
     )
     (OUT / "gateway/nginx.conf").write_text(
         gateway_env.get_template("nginx.conf.j2").render(

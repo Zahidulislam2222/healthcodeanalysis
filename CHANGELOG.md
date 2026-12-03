@@ -30,6 +30,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - Daily VPS backup timer (`deploy/backup/`): database dump and content archive, verified, with `SHA256SUMS` and 7 daily / 4 weekly / 3 monthly retention. First run succeeded; an off-server copy was restored in an isolated database container (68 published pages, 156 valid Elementor layouts).
 - Single offline test command: `bash scripts/run-all-tests.sh` (10 suites).
 - Regression tests `tests/test_native_hardening.py` and `tests/test_slo_report.py`.
+- Gateway limits for anonymous requests that bypass the page cache and reach PHP (for example any query string): 2 per second per client with a burst of 20, and 8 at once across all clients; excess receives HTTP 429. Cached pages, static files (including `?ver=` assets) and signed-in editors are not limited. Values in `wordpress-native/data/delivery.json`. Deployed and verified through Cloudflare and Caddy.
+- `scripts/load_probe.py`: closed-loop load probe that refuses any target other than loopback or private IP addresses. Local results (12-core PC, 1-CPU web container): cached pages about 620–720 requests/second with no errors up to 50 workers; uncached pages 4–5 requests/second.
+- `scripts/run-coverage.sh`: coverage over both builds and all offline Python suites, with the V1 toolkit's 55% floor kept and a total floor that only rises (53%).
 
 ### Changed
 - CI workflows run on pushes to `main` and on pull requests, still behind the `HEALTHCODE_ACTIONS_ENABLED` kill switch. All actions pinned to commit SHAs; Node uses the current LTS (`lts/*`). Dependabot stays paused until CI has run green.
@@ -45,9 +48,9 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 - Duplicate `Strict-Transport-Security` header: the TLS edge (Caddy) is now the single owner. Deployed and verified once per response on HTML, static assets and login.
 - The eight legacy Ruff findings.
-
-### Known issues
-- Elementor prints an inline lazy-load script that the hash-based CSP blocks. No measured effect on the homepage, but it logs a console CSP error. Deferred.
+- Elementor's background lazy-load is disabled by the plugin: it printed a raw inline script that the hash-based CSP blocked (console error) plus CSS that hides later container backgrounds until that script runs. Verified live: no blocked inline scripts on four sampled pages.
+- `scripts/clone_site.py` validates every value it writes into generated shell commands (hostnames, database names, users, passwords, config path).
+- The CI coverage job measured every script while running only the V1 suites, so it failed after newer scripts were added.
 
 ## 2026-09-14: Native Elementor release
 

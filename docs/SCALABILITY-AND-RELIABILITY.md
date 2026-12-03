@@ -24,7 +24,8 @@ The target is 10,000–1,000,000 concurrent readers and a 99% availability SLO. 
 | Anonymous page cache | IMPLEMENTED AND VERIFIED | NGINX cache lock, bounded storage and explicit private-route bypass; 21 local and public HTTP checks passed, including cache HIT and private headers. |
 | Automatic scaling | PLANNED | No autoscaler or additional paid resources provisioned. |
 | Bounded local HTTP smoke | VERIFIED LOCALLY |40/40 successful responses, 4 workers, 40 cache HITs. [Measured artifact](../wordpress-native/docs/LOCAL-SMOKE-RESULTS.json); not production capacity. |
-| High-load test results | NOT AVAILABLE | A local smoke test cannot establish production-scale capacity. |
+| Local load measurement (2026-12-04) | MEASURED LOCALLY | `scripts/load_probe.py` against the local Compose stack on a 12-core PC (web container limited to 1 CPU, generator on the same machine). Cached pages: about 620–720 requests/second, no errors up to 50 workers, p95 105 ms at 50. Uncached pages (reach PHP): 4–5 requests/second regardless of workers; at 50 workers, 20% timed out and the web container reached 749 of 768 MiB before the gateway limits were added. Not production capacity. |
+| High-load test results | NOT AVAILABLE | No production-representative environment has been load-tested. A paid staging test is priced but awaits owner confirmation. |
 
 ## Define the workload first
 
