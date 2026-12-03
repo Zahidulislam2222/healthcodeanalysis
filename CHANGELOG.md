@@ -35,7 +35,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `scripts/run-coverage.sh`: coverage over both builds and all offline Python suites, with the V1 toolkit's 55% floor kept and a total floor that only rises (53%).
 
 ### Changed
-- CI workflows run on pushes to `main` and on pull requests, still behind the `HEALTHCODE_ACTIONS_ENABLED` kill switch. All actions pinned to commit SHAs; Node uses the current LTS (`lts/*`). Dependabot stays paused until CI has run green.
+- CI workflows run on pushes to `main` and on pull requests, still behind the `HEALTHCODE_ACTIONS_ENABLED` kill switch. All actions pinned to commit SHAs; Node uses the current LTS (`lts/*`). Dependabot resumed (weekly, at most 5 open pull requests per ecosystem, root and `wordpress-native` pip requirements) after CI ran green.
 - Pre-commit now runs Gitleaks (staged), Bandit and Semgrep (through a local bridge when installed; CI runs Semgrep).
 - Trusted proxy networks moved to the typed deployment variable `TRUSTED_PROXY_CIDRS` (`wordpress-native/.env.example`); production builds pass `--environment <deployment env file>` to `build_native.py`. Only private or loopback ranges no broader than /8 (IPv4) or /48 (IPv6) are accepted.
 - Local `docker/docker-compose.yml` ports bind to `127.0.0.1` only.

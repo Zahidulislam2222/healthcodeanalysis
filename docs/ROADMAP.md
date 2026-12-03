@@ -124,7 +124,7 @@ Each item stays **off** until its gate in [legal/COMPLIANCE-REGISTER.md](legal/C
 | Trusted proxy config | **Done:** `TRUSTED_PROXY_CIDRS` in the typed deployment environment (`wordpress-native/.env.example`); only private or loopback ranges no broader than /8 (IPv4) or /48 (IPv6) are accepted. |
 | Docker port binding | **Done:** `docker/docker-compose.yml` ports bind to `127.0.0.1` only. |
 | Accessibility audit | Manual screen-reader and physical-device review against WCAG 2.2 AA. |
-| Resume Dependabot | Dependabot is paused (`open-pull-requests-limit: 0`); resume once CI has run green and can validate update pull requests. |
+| Resume Dependabot | **Done 4 December 2026:** CI ran green on pull requests; limits raised to 5 open pull requests per ecosystem. Takes effect when merged to `main`. |
 | Elementor lazy-load script and CSP | **Resolved 4 December 2026:** the plugin disables Elementor's background lazy-load, so the blocked inline script and its background-hiding CSS are no longer printed. |
 | Site guide evaluation | Held-out first-run rates are regression floors, not quality claims. After any pattern tuning, write a fresh held-out set rather than tuning against the existing one. |
 
