@@ -2,7 +2,7 @@
 
 > **TEMPLATE. Not in force. Not legal advice.** Complete every `[BRACKETED]` field, delete the sections for features you have not enabled, and have a qualified lawyer review it for your jurisdictions before publishing. The live demonstration notice is maintained separately in [`public-notices.json`](../../wordpress-native/data/public-notices.json).
 >
-> Sections marked **(if enabled)** describe features that are **off** in the current build. Keep them out of the published policy until the feature is actually live.
+> Sections marked **(if enabled)** describe optional features. Keep them out of the published policy until the feature is actually live. In the current demonstration, the site guide and its "Ask AI" answers are live (since 4 December 2026); the other **(if enabled)** features are off.
 
 ---
 
@@ -31,6 +31,8 @@ Registered address: [ADDRESS]. Privacy contact: [EMAIL].
 | **(if enabled)** Newsletter email | When you subscribe | Send the newsletter | Consent | Until you unsubscribe, plus a suppression record |
 | **(if enabled)** Analytics data | With consent | Understand aggregate usage | Consent | [N] months |
 | **(if enabled)** Contact-form messages | When you write to us | Respond to you | Legitimate interests | [N] months |
+| **(if enabled)** "Ask AI" question in the site guide | Only when you click "Ask AI" | Write a short answer from pages on this site. Your question (emails and phone numbers removed) and matching page text are sent to OpenRouter and the model provider | [Legitimate interests / consent — operator to decide; health data needs an Art. 9 condition] | Question not stored by us; zero data retention requested from the providers |
+| **(if enabled)** Keyed hash of your network address, with a request counter | Only when you click "Ask AI" | Enforce usage limits on AI answers | [Legitimate interests (abuse and cost prevention) — operator to confirm] | Up to about two days, then deleted automatically |
 
 We do not intentionally collect health information. Do not send us medical records or patient information.
 
@@ -38,9 +40,11 @@ We do not intentionally collect health information. Do not send us medical recor
 
 The BMI, eGFR and AF-score calculators, the PICO worksheet, the prompt studio, the image workbench and library search process your inputs locally. These inputs are not sent to our servers or to any AI provider. Browser processing does not protect you on a shared or compromised device.
 
+**(if enabled)** The site guide also matches your words in your browser. Only if you click "Ask AI" is your question sent, as described in section 3. Do not include health details, names or contact details.
+
 ## 5. Who receives data
 
-- **Service providers** acting on our instructions: [CDN, e.g. Cloudflare, Inc.], [HOSTING PROVIDER], [EMAIL PROVIDER (if enabled)], [ANALYTICS PROVIDER (if enabled)]. See our list of service providers: [LINK].
+- **Service providers** acting on our instructions: [CDN, e.g. Cloudflare, Inc.], [HOSTING PROVIDER], [EMAIL PROVIDER (if enabled)], [ANALYTICS PROVIDER (if enabled)], [OpenRouter and the model providers it routes to (if "Ask AI" is enabled)]. See our list of service providers: [LINK].
 - **Authorities**, where the law requires it.
 - **A successor**, in a merger or acquisition, subject to this policy.
 

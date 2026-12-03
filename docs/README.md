@@ -27,7 +27,7 @@ Every document here separates what is **Live/Verified** from what is **Planned**
 
 | Document | Contents |
 |---|---|
-| [OPERATIONS-RUNBOOK.md](OPERATIONS-RUNBOOK.md) | Deploy, rollback, cache, maintenance, secret rotation, monitoring and the uptime probe |
+| [OPERATIONS-RUNBOOK.md](OPERATIONS-RUNBOOK.md) | Deploy and release outline, rollback, cache, maintenance, secret rotation, monitoring, the uptime probe and AI-answer operations |
 | [BACKUP-AND-DISASTER-RECOVERY.md](BACKUP-AND-DISASTER-RECOVERY.md) | What is backed up, the daily backup timer, restore evidence, RPO/RTO, drills |
 | [INCIDENT-RESPONSE.md](INCIDENT-RESPONSE.md) | Severity levels, response flow, breach-notification decision tree, post-incident review |
 
@@ -39,7 +39,7 @@ Every document here separates what is **Live/Verified** from what is **Planned**
 | [legal/MEDICAL-DISCLAIMER.md](legal/MEDICAL-DISCLAIMER.md) | Not-medical-advice statement |
 | [legal/COOKIES-AND-STORAGE.md](legal/COOKIES-AND-STORAGE.md) | Verified cookie/storage inventory |
 | [legal/SUBPROCESSORS.md](legal/SUBPROCESSORS.md) | Service providers |
-| [legal/AI-TRANSPARENCY.md](legal/AI-TRANSPARENCY.md) | Where AI is and is not used |
+| [legal/AI-TRANSPARENCY.md](legal/AI-TRANSPARENCY.md) | Where AI is and is not used, including the optional "Ask AI" answers and AI-drafted articles |
 | [legal/ACCESSIBILITY.md](legal/ACCESSIBILITY.md) | Accessibility statement and roadmap |
 | [legal/EDITORIAL-AND-COPYRIGHT-POLICY.md](legal/EDITORIAL-AND-COPYRIGHT-POLICY.md) | Editorial verification, corrections, takedown |
 | [legal/PRIVACY-POLICY-TEMPLATE.md](legal/PRIVACY-POLICY-TEMPLATE.md), [legal/TERMS-OF-USE-TEMPLATE.md](legal/TERMS-OF-USE-TEMPLATE.md) | Launch templates for a real operator |

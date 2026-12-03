@@ -12,20 +12,22 @@ flowchart LR
     Reader([Public reader]) -->|HTTPS| CDN[Cloudflare proxy / TLS]
     Editor([Authorized editor]) -->|HTTPS + password + TOTP| CDN
     CDN --> Caddy[Host TLS router<br/>project-scoped site]
-    Caddy --> Gateway[NGINX gateway<br/>anonymous HTML cache,<br/>login rate limit, path denial]
+    Caddy --> Gateway[NGINX gateway<br/>anonymous HTML cache,<br/>login and cache-bypass limits,<br/>path denial]
     Gateway -->|cache miss / private| WP[WordPress + Elementor Free<br/>scoped HealthCode plugin]
     WP --> DB[(MySQL-compatible database<br/>internal network only)]
     WP --> Uploads[(Content volume)]
     Reader -.->|browser-only| Tools[Search, reading list,<br/>six educational tools]
+    WP -.->|only after a visitor clicks Ask AI| OR[OpenRouter<br/>model provider]
 ```
 
 | Component | Status | Location in repository | Responsibility |
 |---|---|---|---|
 | Native WordPress runtime | **Live** | `wordpress-native/compose.yaml`, `wordpress-native/plugin/` | Serves the publication; editors author in Elementor Free. |
-| NGINX gateway | **Live** | `wordpress-native/templates/nginx.conf.j2`, `wordpress-native/data/delivery.json` | Anonymous HTML cache, private bypass, login rate limit, denial of hidden/backup/config paths. |
+| NGINX gateway | **Live** | `wordpress-native/templates/nginx.conf.j2`, `wordpress-native/data/delivery.json` | Anonymous HTML cache, private bypass, login rate limit, anonymous cache-bypass limits, denial of hidden/backup/config paths. |
 | Host TLS router (Caddy) | **Live** | `wordpress-native/templates/site.caddy.j2` | Terminates origin TLS for the project hostname only; the single owner of the `Strict-Transport-Security` header. |
 | Cloudflare proxy | **Live** | External service | Public TLS, DDoS mitigation, connection-level protection. HTML is **not** edge-cached today. |
-| Site guide ("Ask the library") | **Live** | `frontend/scripts/assistant.mjs`, `frontend/site.config.json` (`client.assistant`) | Deterministic, browser-only matching of the visitor's words against pages published on the site; links to them. No language model or external service. |
+| Site guide ("Ask the library") | **Live** | `frontend/scripts/assistant.mjs`, `frontend/site.config.json` (`client.assistant`) | Deterministic, browser-only matching of the visitor's words against pages published on the site; links to them. The matching uses no language model or external service; the optional AI answers are the next row. |
+| Site guide AI answers ("Ask AI") | **Live** (deployed 4 December 2026) | `wordpress-native/plugin/guide-ai.php`, `wordpress-native/data/assistant-ai.json` | Optional REST route `POST /wp-json/healthcode/v1/guide`, offered only after the guide found matching pages. Reachable only through the gateway's dedicated location. Builds context only from published, non-password pages and makes one OpenRouter call per accepted question. Off when the key is absent or `"enabled": false`. |
 | Daily backup timer | **Live** | `deploy/backup/` | systemd timer on the server: database dump and content archive, verified, checksummed, 7 daily / 4 weekly / 3 monthly. Copies stay on the same host unless copied off manually. |
 | Uptime probe | **Written, not yet measuring** | `.github/workflows/uptime.yml`, `scripts/slo_report.py` | One-location synthetic probe every 15 minutes from GitHub-hosted runners; starts only once the workflow is on the default branch. |
 | Neural Frontier static frontend | **Retained** (design source + rollback) | `frontend/`, `scripts/build_frontend.py` | Original approved design; source of the native migration; rollback target. |
@@ -49,6 +51,7 @@ Browser behavior (both variants):
 |---|---|---|
 | Library search | Browser, over a downloaded public index | None beyond fetching the public index. |
 | "Ask the library" site guide | Browser, deterministic matching over the site's published pages; no language model | None beyond fetching the public index. Links are same-origin only and answers are rendered as text. |
+| "Ask AI" (optional, per click, only after the guide found matching pages) | Server: the plugin's REST route, then OpenRouter and the model provider | Only when the visitor clicks "Ask AI" (same origin, no cookies): the question (emails and phone numbers removed) and matching page text. Zero data retention is requested. The site does not store the question; for rate limiting it keeps only a keyed hash of the client's network address for up to about two days. |
 | Reading list | Browser `localStorage` (one key) | None. |
 | BMI, eGFR, AF score, PICO worksheet, prompt studio, image workbench | Browser | None intentionally sent; image processing is local. |
 | Hero film | Browser video with HTTP range requests | Standard media requests; skipped on reduced motion / narrow screens. |
@@ -57,7 +60,7 @@ Browser behavior (both variants):
 
 | Layer | Implementation | Key properties |
 |---|---|---|
-| Gateway | NGINX (non-root, read-only, capabilities dropped, loopback-bound) | 30 s public cache + 30 s stale-while-revalidate; cache lock; bounded cache (128 MB); login limited to 10 req/min per real client (requires the production `TRUSTED_PROXY_CIDRS` deployment variable; see the runbook); config/hidden/backup paths denied; uploaded PHP never executed. |
+| Gateway | NGINX (non-root, read-only, capabilities dropped, loopback-bound) | 30 s public cache + 30 s stale-while-revalidate; cache lock; bounded cache (128 MB); login limited to 10 req/min per real client (requires the production `TRUSTED_PROXY_CIDRS` deployment variable; see the runbook); anonymous requests that bypass the page cache and are not static files limited to 2/s per client (burst 20) and 8 concurrent in total, with 429 beyond (cached pages, `?ver=` assets and signed-in editors unaffected; values in `delivery.json`); the AI answers route has its own location with 6 requests/min per address (burst 5), 2 concurrent in total (separate from the anonymous pool and applied even with cookies) and a 4 KB body limit (413 above); every proxied location overwrites `X-HealthCode-Client-IP` with the resolved client address; config/hidden/backup paths denied; uploaded PHP never executed. |
 | Application | WordPress + Elementor Free + ACF + Two Factor + Ultimate Addons header/footer builder | Application passwords, XML-RPC, comments/pings, author enumeration and file editing disabled; unauthenticated REST user listing rejected. |
 | Database | MySQL-compatible database (image pinned via environment) on an internal-only Docker network | Not publicly reachable; readiness requires an authenticated TCP query. |
 | Resource bounds | Compose CPU/memory limits per service | Protect the shared host; **do not** provide horizontal scaling. |
@@ -78,6 +81,21 @@ The **AskMe Worker** source and its CI deploy job were removed from the reposito
 ## 5. Request lifecycle
 
 **Anonymous reader:** Cloudflare → Caddy → gateway. If the request has no cookies, no `Authorization`, no query string, is a read method and is not a private route, the gateway may serve a cached copy (HIT) or fetch from WordPress and store it (MISS). Responses that set cookies are never stored.
+
+**Anonymous request that bypasses the cache** (for example any query string, but not a static file): the gateway applies the anonymous limits above before passing it to WordPress. Requests beyond them receive HTTP 429.
+
+**"Ask AI" request:** the button is offered only after the deterministic guide found matching pages (not on "no match", because an unmatched question may be an emergency the patterns missed). The browser posts to `/wp-json/healthcode/v1/guide` only after the visitor clicks, same origin and without cookies; a Stop button and "Start over" cancel requests in flight. The gateway's dedicated location applies its own limits (above) and sets `X-HealthCode-Guide`, which it clears everywhere else. The plugin then checks, in order:
+
+1. Feature switch and key present.
+2. The request came through that location (`X-HealthCode-Guide`); `?rest_route=` and path variants get 404.
+3. Same-site caller: a foreign `Origin`, or `Sec-Fetch-Site` other than `same-origin`, gets 403.
+4. Safety configuration present; otherwise 503 (fail closed).
+5. Valid UTF-8 and 2–300 characters; otherwise 400.
+6. The same emergency and medical patterns as the browser, with browser-equivalent regex semantics (`(*UTF)`, ASCII word classes, JavaScript whitespace mapped to spaces, the shared apostrophe-fold class in `frontend/site.config.json`). Matching questions never reach a model; a pattern that fails to compile counts as a match.
+7. Under a MySQL lock: 10 questions per client per hour (fixed window), 300 per day overall, and the $0.16 daily budget with the worst-case cost reserved.
+8. Context from published, non-password pages only, including section listings.
+
+It then makes one OpenRouter call with no retries or redirects, reasoning disabled and provider routing `zdr=true`, `data_collection=deny`. Only connect/DNS/TLS-setup errors (cURL 6/7/35/60) are refunded from the budget; timeouts and missing usage keep the worst case. The answer is stripped of markup, URLs and bare domains. Every reply, including WordPress's own validation errors, is `Cache-Control: private, no-store`. The client key is an HMAC of the gateway-set `X-HealthCode-Client-IP` (not `X-Forwarded-For`; IPv6 keyed by its /64); counters are removed by a daily cleanup after about two days. Question text is never logged or stored. Only the `web` container receives `HEALTHCODE_OPENROUTER_KEY`.
 
 **Editor:** the same path, but the authentication cookie forces BYPASS; every request reaches WordPress. Login attempts pass the rate limiter; a TOTP second factor is required.
 

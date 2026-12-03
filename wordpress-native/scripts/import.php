@@ -22,10 +22,16 @@ foreach ( $data['pages'] as $page ) {
         $existing = get_page_by_path( $parent_path );
         $parent = $existing ? $existing->ID : wp_insert_post( array( 'post_title' => ucfirst( $parent_path ), 'post_name' => $parent_path, 'post_type' => 'page', 'post_status' => 'publish' ) );
     }
+    $holder = get_page_by_path( $parent ? get_page_uri( $parent ) . '/' . $slug : $slug, OBJECT, 'page' );
+    if ( $holder && 'publish' !== $holder->post_status && ( ! isset( $map[ $route ] ) || (int) $map[ $route ] !== $holder->ID ) ) {
+        wp_update_post( array( 'ID' => $holder->ID, 'post_name' => $slug . '-unused-draft' ) ); // e.g. WordPress's default privacy draft
+    }
     $post = array( 'post_title' => $page['title'], 'post_name' => $slug, 'post_type' => 'page', 'post_status' => 'publish', 'post_parent' => $parent, 'post_content' => '' );
     if ( isset( $map[ $route ] ) ) { $post['ID'] = $map[ $route ]; }
     $id = wp_insert_post( $post, true );
     if ( is_wp_error( $id ) ) { WP_CLI::error( $id->get_error_message() ); }
+    // WordPress stores non-ASCII slugs percent-encoded.
+    if ( '/' !== $route && urldecode( get_post_field( 'post_name', $id ) ) !== $slug ) { WP_CLI::error( "Route $route did not get its slug" ); }
     $map[ $route ] = $id;
     hcn_store_layout( $id, $page['elements'] );
     update_post_meta( $id, '_hcn_indexable', $page['indexable'] ? '1' : '0' );

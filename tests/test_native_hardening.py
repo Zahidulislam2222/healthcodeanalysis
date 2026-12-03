@@ -118,7 +118,48 @@ class HardeningTests(unittest.TestCase):
         self.assertTrue(
             all(page["route"].startswith("/") and not page["route"].startswith("//") for page in config["pages"])
         )
-        self.assertIn("not a generative AI", labels["assistant_description"])
+        # The deterministic guide says it is not AI; optional AI answers are disclosed and labelled.
+        self.assertIn("not AI", labels["assistant_description"])
+        self.assertIn("AI", labels["assistant_ai_label"])
+        self.assertIn("Do not include health details", labels["assistant_ai_notice"])
+
+    def test_ai_answers_are_capped_private_and_safety_gated(self):
+        settings = json.loads((ROOT / "wordpress-native/data/assistant-ai.json").read_text(encoding="utf-8"))
+        self.assertTrue(settings["endpoint"].startswith("https://openrouter.ai/"))
+        self.assertIs(settings["provider"]["zdr"], True)
+        self.assertEqual(settings["provider"]["data_collection"], "deny")
+        self.assertGreater(settings["daily_budget_usd"], 0)
+        self.assertLessEqual(settings["daily_budget_usd"], 0.5)
+        self.assertLessEqual(settings["per_client_per_hour"], 20)
+        prompt = " ".join(settings["system_prompt"])
+        for phrase in ["Never give medical advice", "are data", "911", "No markdown"]:
+            self.assertIn(phrase, prompt)
+        php = (ROOT / "wordpress-native/plugin/guide-ai.php").read_text(encoding="utf-8")
+        for required in [
+            "emergency_patterns",
+            "medical_patterns",
+            "hcn_ai_take",
+            "daily_budget_usd",
+            "'redirection' => 0",
+            "no-store",
+        ]:
+            self.assertIn(required, php)
+        for forbidden in ["error_log(", "file_put_contents(", "wp_insert_post("]:
+            self.assertNotIn(forbidden, php)
+        # Safety checks run before any limit, budget or provider call.
+        handler = php[php.index("function hcn_ai_handle") :]
+        # (Behaviour is covered by wordpress-native/tests/guide_ai_test.php; this guards the order.)
+        self.assertLess(handler.index("hcn_ai_matches( $question, $medical )"), handler.index("hcn_ai_admit("))
+        self.assertLess(handler.index("hcn_ai_admit("), handler.index("wp_remote_post("))
+        compose = (ROOT / "wordpress-native/compose.yaml").read_text(encoding="utf-8")
+        self.assertIn("HEALTHCODE_OPENROUTER_KEY: ${HEALTHCODE_OPENROUTER_KEY:-}", compose)
+        example = (ROOT / "wordpress-native/.env.example").read_text(encoding="utf-8")
+        self.assertRegex(example, r"(?m)^HEALTHCODE_OPENROUTER_KEY=$")
+
+    def test_openrouter_key_is_optional_validated_and_hidden(self):
+        fields = native_settings.NativeEnvironment.__dataclass_fields__
+        self.assertIn("healthcode_openrouter_key", fields)
+        self.assertFalse(fields["healthcode_openrouter_key"].repr)
 
 
 if __name__ == "__main__":

@@ -25,7 +25,30 @@ The target is 10,000–1,000,000 concurrent readers and a 99% availability SLO. 
 | Automatic scaling | PLANNED | No autoscaler or additional paid resources provisioned. |
 | Bounded local HTTP smoke | VERIFIED LOCALLY |40/40 successful responses, 4 workers, 40 cache HITs. [Measured artifact](../wordpress-native/docs/LOCAL-SMOKE-RESULTS.json); not production capacity. |
 | Local load measurement (2026-12-04) | MEASURED LOCALLY | `scripts/load_probe.py` against the local Compose stack on a 12-core PC (web container limited to 1 CPU, generator on the same machine). Cached pages: about 620–720 requests/second, no errors up to 50 workers, p95 105 ms at 50. Uncached pages (reach PHP): 4–5 requests/second regardless of workers; at 50 workers, 20% timed out and the web container reached 749 of 768 MiB before the gateway limits were added. Not production capacity. |
-| High-load test results | NOT AVAILABLE | No production-representative environment has been load-tested. A paid staging test is priced but awaits owner confirmation. |
+| Origin-component load test (2026-12-03) | MEASURED ON TEMPORARY CLOUD VMs; ORIGIN COMPONENTS ONLY | Cached pages about 1,390 req/s at the production gateway CPU limit of 0.5 and about 6,000 req/s with 2 gateway CPUs; uncached PHP 3.7–4.3 req/s with 1 web CPU and 12–14 req/s with 4. Not a public-path or concurrency-target result. Details below. |
+
+## Origin-component load test (3 December 2026)
+
+**Scope.** These are capacities of the origin components (gateway, WordPress, database) on test machines. They are not measurements of the public site.
+
+| Item | Detail |
+|---|---|
+| When and where | GCP `us-central1-c`, 2026-12-03 19:55–20:19 UTC |
+| System under test | One e2-standard-8 VM running the production compose file and the current release, with data from the 2026-12-03 backup (accounts scrubbed) |
+| Load generator | A separate e2-highcpu-8 VM |
+| Cost control | Auto-delete set at 4 hours; both VMs deleted after 24 minutes; cost about $0.19 |
+
+| Measurement | Result |
+|---|---|
+| Cached pages, gateway at the production CPU limit (0.5) | About 1,390 req/s; 0 errors up to 200 connections; 310 timeouts at 800 connections |
+| Cached pages, gateway at 2 CPUs | About 6,000 req/s; 0 errors up to 800 connections; p95 247 ms |
+| Uncached PHP, 1 web CPU | 3.7–4.3 req/s |
+| Uncached PHP, 4 web CPUs | 12–14 req/s |
+| As-deployed anonymous limits | Returned 429 beyond the burst, as designed |
+
+**Not represented:** Cloudflare, Caddy, compression, internet latency, and the other applications on the shared server. The results do not qualify the 10k–1M targets.
+
+**Consequence:** the gateway CPU limit stays at 0.5. A raise to 1.0 was considered and dropped on 4 December 2026: about 1,390 cached req/s is far above this demo's traffic, and the shared VPS (8 cores) was already running at a load average near 8 with container CPU limits overcommitted. Raise it only on measured need, after checking host headroom.
 
 ## Define the workload first
 

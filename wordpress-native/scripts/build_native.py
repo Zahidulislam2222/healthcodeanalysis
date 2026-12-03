@@ -223,6 +223,7 @@ def build(environment: Path | None = None):
         shutil.copy2(source, PLUGIN / source.name)
     shutil.copy2(ROOT / "wordpress-native/data/publishing-policy.json", PLUGIN / "data/publishing-policy.json")
     shutil.copy2(ROOT / "wordpress-native/data/editor-fields.json", PLUGIN / "data/editor-fields.json")
+    shutil.copy2(ROOT / "wordpress-native/data/assistant-ai.json", PLUGIN / "data/assistant-ai.json")
     for n in ["native-base", "native-adapter"]:
         shutil.copy2(ROOT / "wordpress-native/plugin" / f"{n}.css", PLUGIN / "assets/styles" / f"{n}.css")
     for p in (PLUGIN / "assets/styles").glob("*.css"):
@@ -254,6 +255,7 @@ def build(environment: Path | None = None):
     (OUT / "gateway/nginx.conf").write_text(
         gateway_env.get_template("nginx.conf.j2").render(
             delivery=gateway_delivery(environment),
+            ai=json.loads((ROOT / "wordpress-native/data/assistant-ai.json").read_text(encoding="utf-8")),
             policy=POLICY,
         ),
         encoding="utf-8",

@@ -1,3 +1,17 @@
+x-wp-environment: &wp_environment
+  WORDPRESS_DB_HOST: db:3306
+  WORDPRESS_DB_NAME: ${DB_NAME:?required}
+  WORDPRESS_DB_USER: ${DB_USER:?required}
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?required}
+  WP_ENVIRONMENT_TYPE: ${WP_ENVIRONMENT_TYPE:?required}
+  SITE_URL: ${SITE_URL:?required}
+  WORDPRESS_CONFIG_EXTRA: |
+    define('WP_ENVIRONMENT_TYPE', getenv('WP_ENVIRONMENT_TYPE'));
+    define('WP_HOME', getenv('SITE_URL'));
+    define('WP_SITEURL', getenv('SITE_URL'));
+    define('DISALLOW_FILE_EDIT', true);
+    define('WP_AUTO_UPDATE_CORE', 'minor');
+    define('FORCE_SSL_ADMIN', getenv('WP_ENVIRONMENT_TYPE') === 'production');
 services:
   db:
     image: ${DB_IMAGE:?required}
@@ -21,20 +35,10 @@ services:
     restart: unless-stopped
     depends_on:
       db: {condition: service_healthy}
-    environment: &wp_environment
-      WORDPRESS_DB_HOST: db:3306
-      WORDPRESS_DB_NAME: ${DB_NAME:?required}
-      WORDPRESS_DB_USER: ${DB_USER:?required}
-      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?required}
-      WP_ENVIRONMENT_TYPE: ${WP_ENVIRONMENT_TYPE:?required}
-      SITE_URL: ${SITE_URL:?required}
-      WORDPRESS_CONFIG_EXTRA: |
-        define('WP_ENVIRONMENT_TYPE', getenv('WP_ENVIRONMENT_TYPE'));
-        define('WP_HOME', getenv('SITE_URL'));
-        define('WP_SITEURL', getenv('SITE_URL'));
-        define('DISALLOW_FILE_EDIT', true);
-        define('WP_AUTO_UPDATE_CORE', 'minor');
-        define('FORCE_SSL_ADMIN', getenv('WP_ENVIRONMENT_TYPE') === 'production');
+    environment:
+      <<: *wp_environment
+      # Only the web service calls the AI provider; the tools service does not get the key.
+      HEALTHCODE_OPENROUTER_KEY: ${HEALTHCODE_OPENROUTER_KEY:-}
     volumes:
       - content:/var/www/html
       - ./build/plugin:/var/www/html/wp-content/plugins/healthcode-native:ro
@@ -62,6 +66,8 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 384m
+    # Kept at 0.5 (2026-12-04): cached pages measured ~1,390 rps at 0.5 CPU (~6,000 at 2.0), far above
+    # this demo's traffic, and the shared VPS is already near full load. Raise only on measured need.
     cpus: 0.5
     pids_limit: 100
     networks: [frontend]

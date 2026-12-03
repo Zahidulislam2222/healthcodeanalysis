@@ -150,9 +150,54 @@ all('[data-assistant]').forEach(form => {
   const knowledge = () => (knowledgePromise ??= library().then(items => buildKnowledge(items, assistantPolicy))
     .catch(error => { knowledgePromise = null; throw error; }));
   const note = message => { const p = document.createElement('p'); p.className = 'muted'; p.textContent = message; log.replaceChildren(p); };
+  // Optional AI answers: offered only after a deterministic match, sent only on an explicit click,
+  // only to this site's own endpoint and without cookies. Safety patterns are re-checked server-side.
+  let aiEndpoint = null;
+  const aiRequests = new Set(); // in-flight AI requests, cancelled by Start over or Stop
+  try {
+    const ai = assistantPolicy?.ai;
+    const url = ai?.enabled && typeof ai.endpoint === 'string' ? new URL(ai.endpoint, location.origin) : null;
+    aiEndpoint = url && url.origin === location.origin ? url : null;
+  } catch { aiEndpoint = null; }
+  let aiNotices = 0;
+  function offerAi(turn, query, routes, asked) {
+    const box = document.createElement('div'); box.className = 'assistant-ai';
+    const offer = document.createElement('p'); offer.textContent = labels.assistant_ai_offer;
+    const notice = document.createElement('small'); notice.id = `assistant-ai-notice-${++aiNotices}`; notice.textContent = labels.assistant_ai_notice;
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'text-link';
+    button.textContent = labels.assistant_ai_button; button.setAttribute('aria-describedby', notice.id);
+    const stop = document.createElement('button'); stop.type = 'button'; stop.className = 'text-link'; stop.hidden = true;
+    stop.textContent = labels.assistant_ai_stop;
+    button.addEventListener('click', async () => {
+      button.disabled = true; offer.textContent = labels.assistant_ai_working;
+      const controller = new AbortController(); aiRequests.add(controller);
+      stop.hidden = false; stop.addEventListener('click', () => controller.abort(), {once: true});
+      let reply;
+      try {
+        const response = await fetch(aiEndpoint, {
+          method: 'POST', credentials: 'omit', headers: {'Content-Type': 'application/json'}, signal: controller.signal,
+          body: JSON.stringify({question: query, routes: routes.slice(0, assistantPolicy.ai.max_routes)}),
+        });
+        reply = await response.json().catch(() => ({kind: 'unavailable'}));
+      } catch { reply = {kind: controller.signal.aborted ? 'stopped' : 'unavailable'}; }
+      aiRequests.delete(controller);
+      if (asked !== conversation) return;
+      box.remove();
+      if (reply.kind === 'stopped') { addTurn('guide', labels.assistant_ai_stopped); return; }
+      if (reply?.kind === 'ai' && typeof reply.answer === 'string') {
+        const sources = Array.isArray(reply.sources) ? reply.sources : [];
+        addTurn('ai', reply.answer, sources.map(source => ({title: String(source.title), route: String(source.route), meta: labels.assistant_ai_label})));
+      } else if (reply?.kind === 'emergency') addTurn('guide', labels.assistant_emergency);
+      else if (reply?.kind === 'medical') addTurn('guide', labels.assistant_medical);
+      else if (reply?.kind === 'limited') addTurn('guide', labels.assistant_ai_limited);
+      else addTurn('guide', labels.assistant_ai_unavailable);
+    });
+    box.append(offer, button, stop, notice); turn.append(box);
+  }
   function addTurn(role, text, sources = []) {
     const turn = document.createElement('div'); turn.className = 'assistant-turn'; turn.dataset.role = role;
-    const who = document.createElement('small'); who.textContent = role === 'user' ? labels.assistant_you : labels.assistant_guide;
+    const who = document.createElement('small');
+    who.textContent = role === 'user' ? labels.assistant_you : role === 'ai' ? labels.assistant_ai_label : labels.assistant_guide;
     const body = document.createElement('p'); body.textContent = text;
     turn.append(who, body);
     for (const source of sources) {
@@ -163,6 +208,7 @@ all('[data-assistant]').forEach(form => {
       link.append(meta, title); turn.append(link);
     }
     log.append(turn); turn.scrollIntoView({block: 'nearest'});
+    return turn;
   }
   if (!assistantPolicy?.enabled) {
     form.hidden = true; note(labels.assistant_disabled);
@@ -179,11 +225,17 @@ all('[data-assistant]').forEach(form => {
     const asked = conversation;
     try {
       const result = respond(query, await knowledge(), assistantPolicy, labels);
-      if (asked === conversation) addTurn('guide', result.message, result.sources);
+      if (asked !== conversation) return;
+      const turn = addTurn('guide', result.message, result.sources);
+      // Offered only when pages matched: an unmatched question may be an emergency the patterns missed.
+      if (aiEndpoint && result.kind === 'answer') {
+        offerAi(turn, query, result.sources.map(source => source.route), asked);
+      }
     } catch { if (asked === conversation) addTurn('guide', labels.assistant_error); }
   });
   one('[data-assistant-clear]', form).addEventListener('click', () => {
     conversation += 1; turns = 0; note(labels.assistant_intro); input.value = ''; input.focus();
+    aiRequests.forEach(controller => controller.abort()); aiRequests.clear();
   });
 });
 

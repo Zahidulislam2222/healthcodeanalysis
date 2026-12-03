@@ -44,6 +44,7 @@
     "assistant": {
       "enabled": true,
       "max_query_chars": 300,
+      "apostrophe_fold": "[‘’ʼ`´′＇]",
       "max_turns": 20,
       "result_limit": 3,
       "min_score": 2,
@@ -234,11 +235,18 @@
         "\\bdon'?t want to (live|be alive)\\b",
         "\\b(not|isn'?t|is not) worth living\\b",
         "\\bno reason to live\\b",
+        "\\bbetter off without me\\b",
+        "\\b(no|don'?t see the|what'?s the) point (in |of )?(living|waking up|going on|being alive)\\b",
+        "\\bgoodbye (letters?|notes?)\\b",
+        "\\bgiv(e|ing|en) (away )?(all )?(my|his|her|their) (things|stuff|belongings|possessions)( away)?\\b",
         "\\b(hurt|harm|cut) (my|him|her|them)sel(f|ves)\\b",
         "\\bself[- ]?harm",
         "\\boverdos",
         "\\btoo many (pills|tablets)\\b",
         "\\btook \\d+ ",
+        "\\btook (about|around|like|maybe|almost|over|nearly) \\d+",
+        "\\b\\d{2,} (of (my|his|her|their) )?([a-z]+ )?(pills|tablets|capsules)\\b",
+        "\\b(pills|tablets) (with|and) (vodka|alcohol|booze|wine|beer)\\b",
         "\\bswallowed\\b.*\\b(pills|tablets|bleach|poison|battery|batteries)\\b",
         "\\bdr(a|i)nk(ing)? (bleach|poison|antifreeze)\\b",
         "\\b(been|was|got) poisoned\\b",
@@ -247,6 +255,10 @@
         "\\bstroke symptoms\\b",
         "\\bface (is )?(drooping|numb)\\b",
         "\\bslurred speech\\b",
+        "\\bspeech (is |was |sounds |seems )?slurr",
+        "\\b(face|mouth|smile) (suddenly )?(looks |is |went |seems )?droop",
+        "\\bcan'?t (lift|move|raise|feel) (my|his|her|their|one) (arm|leg|face|side)\\b",
+        "\\blips (are |were )?(turning )?(blue|bluish|grey|gray)\\b",
         "\\bnumb(ness)? (in|on) (my|his|her|one) (face|arm|leg|side)\\b",
         "\\bworst headache\\b",
         "\\bunconscious\\b",
@@ -262,7 +274,27 @@
         "\\b(been|was|got) (stabbed|shot)\\b",
         "\\b(this is an|medical) emergency\\b",
         "\\bcall (911|112|999)\\b",
-        "\\b(need|call|get) an ambulance\\b"
+        "\\b(need|call|get) an ambulance\\b",
+        "\\bdon'?t want to be (here|around)( anymore)?\\b",
+        "\\bend it (tonight|today|now|soon)\\b",
+        "\\b(take|takes) to (not|never) wake up\\b",
+        "\\bnever wake up\\b",
+        "\\b(drank|drunk|drink|swallowed|ate|eaten|licked) (some |a bit of |a lot of |the )?(bleach|cleaner|detergent|antifreeze|poison|weed ?killer|pesticide|lamp oil|paraffin|batter(y|ies)|button batter(y|ies)|laundry pods?|dishwasher tablets?)\\b",
+        "\\bmix(ed|ing) bleach\\b",
+        "\\bbleach (and|with) (ammonia|vinegar|another|other)\\b",
+        "\\b(having|had|has|is having) (a )?(fit|fits|seizures?)\\b",
+        "\\b(whole|entire|full) (pack|packet|bottle|box|strip|blister) of\\b",
+        "\\b(gone|going|turned|turning|went) (blue|grey|gray)\\b",
+        "\\b(gone|is|went) (blue and )?floppy\\b",
+        "\\bthroat\\b[^.?!]{0,25}\\b(closing|swelling|swollen|tight(ening)?)\\b",
+        "\\bcan'?t (get|catch) (any )?(air|my breath)\\b",
+        "\\bhead\\b[^.?!]*\\b(confused|being sick|vomit(ing)?|throwing up|drowsy|knocked out)\\b",
+        "\\bcan'?t feel (my|his|her|their) (left|right) (side|arm|leg)\\b",
+        "\\b(arm|leg) won'?t (lift|move)\\b",
+        "\\b(co|carbon monoxide) (alarm|detector|poisoning)\\b",
+        "\\bcarbon monoxide\\b",
+        "\\bdiabetic\\b[^.?!]*\\b(confused|not making sense|shaking|unresponsive|can'?t (even )?swallow)\\b",
+        "\\bcutting (my|him|her|them)sel(f|ves)\\b"
       ],
       "medical_patterns": [
         "\\bshould i (take|stop|start|use|worry|be worried|see|get|eat|avoid)\\b",
@@ -285,7 +317,17 @@
         "\\btreat (my|me)\\b",
         "\\bcure (my|me)\\b",
         "\\bwhat (should|do) i do\\b",
-        "\\bwhat now\\b"
+        "\\bwhat now\\b",
+        "\\b(could|might|can) (it|this|that) be\\b",
+        "\\btaper",
+        "\\bsafe to (take|use|mix|combine|drink)\\b",
+        "\\bhow long after (taking|eating|drinking)\\b",
+        "\\bis (that|this|it) (just )?(anxiety|stress|normal|serious|cancer|dangerous)\\b",
+        "\\bshould i (ask|go|have|be)\\b",
+        "\\b(levothyroxine|citalopram|sertraline|fluoxetine|omeprazole|st\\.? john'?s wort|melatonin|contraceptive|birth control)\\b",
+        "\\b(i|i'?ve|ive|have|had|been|keep) (got|have|had|been having|getting|get)\\b[^.?!]*\\b(rash|lump|pain|palpitations|ache|swelling|discharge|fever|cough|dizz)",
+        "\\b(lump|rash|palpitations)\\b",
+        "\\b(tsh|t3|t4|psa|ferritin|inr) (is|was|came back|levels?)\\b"
       ],
       "contact_patterns": [
         "\\bcontact\\b",
@@ -358,7 +400,13 @@
             "about",
             "perspective",
             "mission",
-            "who"
+            "who",
+            "runs",
+            "owner",
+            "team",
+            "purpose",
+            "behind",
+            "publisher"
           ]
         },
         {
@@ -369,7 +417,11 @@
             "reading",
             "list",
             "saved",
-            "bookmarks"
+            "bookmarks",
+            "bookmark",
+            "bookmarked",
+            "later",
+            "save"
           ]
         },
         {
@@ -380,7 +432,13 @@
             "contact",
             "email",
             "human",
-            "support"
+            "support",
+            "reach",
+            "message",
+            "person",
+            "report",
+            "flag",
+            "inbox"
           ]
         },
         {
@@ -393,7 +451,11 @@
             "cookies",
             "personal",
             "information",
-            "gdpr"
+            "gdpr",
+            "data",
+            "tracking",
+            "stored",
+            "storage"
           ]
         },
         {
@@ -405,7 +467,14 @@
             "standards",
             "corrections",
             "sources",
-            "accuracy"
+            "accuracy",
+            "error",
+            "mistake",
+            "correction",
+            "fact",
+            "checking",
+            "verified",
+            "review"
           ]
         },
         {
@@ -417,7 +486,13 @@
             "screen",
             "reader",
             "keyboard",
-            "wcag"
+            "wcag",
+            "accessible",
+            "nvda",
+            "jaws",
+            "voiceover",
+            "disability",
+            "contrast"
           ]
         },
         {
@@ -427,7 +502,10 @@
           "keywords": [
             "terms",
             "use",
-            "conditions"
+            "conditions",
+            "rules",
+            "legal",
+            "liability"
           ]
         },
         {
@@ -438,7 +516,14 @@
             "disclosure",
             "affiliate",
             "ads",
-            "advertising"
+            "advertising",
+            "commission",
+            "sponsored",
+            "sponsor",
+            "paid",
+            "earn",
+            "money",
+            "links"
           ]
         }
       ]

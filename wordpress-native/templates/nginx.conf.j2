@@ -47,6 +47,12 @@ http {
 {% endfor %}    limit_req_zone $binary_remote_addr zone=login:1m rate={{ delivery.login_requests_per_minute }}r/m;
     limit_req_zone $anonymous_dynamic_client zone=anonymous_dynamic:10m rate={{ delivery.anonymous_dynamic_requests_per_second }}r/s;
     limit_conn_zone $anonymous_dynamic_all zone=anonymous_dynamic_total:1m;
+    # The optional AI guide endpoint holds a PHP worker for up to its provider timeout, so it has its
+    # own per-client rate and total concurrency (cookies do not exempt it) and cannot take the slots
+    # every other anonymous page needs.
+    map $uri $guide_key { default "guide"; }
+    limit_req_zone $binary_remote_addr zone=guide_client:1m rate={{ delivery.guide_requests_per_minute }}r/m;
+    limit_conn_zone $guide_key zone=guide_total:1m;
     # Container-loopback process check; never published on the host or public server.
     server { listen 127.0.0.1:8081; location / { return 200 'gateway ready'; } }
     server {
@@ -69,6 +75,26 @@ http {
             proxy_set_header Host $http_host;
             proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-HealthCode-Client-IP $remote_addr;
+            proxy_set_header X-HealthCode-Guide "";
+            proxy_cache off;
+        }
+        location = /wp-json/{{ ai.rest_namespace }}{{ ai.rest_route }} {
+            # Questions are at most a few hundred characters; the per-address rate is a first line, the
+            # plugin's hourly limit (IPv6 keyed by prefix) is the quota.
+            client_max_body_size {{ delivery.guide_max_body_kb }}k;
+            limit_req zone=guide_client burst={{ delivery.guide_burst }} nodelay;
+            limit_conn guide_total {{ delivery.guide_concurrency }};
+            limit_req_status 429;
+            limit_conn_status 429;
+            proxy_pass http://{{ delivery.upstream }};
+            proxy_set_header Host $http_host;
+            proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-HealthCode-Client-IP $remote_addr;
+            proxy_set_header X-HealthCode-Guide 1;
+            proxy_connect_timeout {{ delivery.connect_timeout_seconds }}s;
+            proxy_read_timeout {{ delivery.read_timeout_seconds }}s;
             proxy_cache off;
         }
         location / {
@@ -80,6 +106,8 @@ http {
             proxy_set_header Host $http_host;
             proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-HealthCode-Client-IP $remote_addr;
+            proxy_set_header X-HealthCode-Guide "";
             proxy_connect_timeout {{ delivery.connect_timeout_seconds }}s;
             proxy_read_timeout {{ delivery.read_timeout_seconds }}s;
             proxy_buffer_size 16k;

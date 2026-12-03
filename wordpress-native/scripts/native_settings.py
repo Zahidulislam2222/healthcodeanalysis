@@ -33,6 +33,8 @@ class NativeEnvironment:
     site_url: str
     wp_environment_type: str
     trusted_proxy_cidrs: tuple[str, ...] = ()
+    # Optional (2026-12): enables AI answers in the site guide when set; never rendered into builds.
+    healthcode_openrouter_key: str = field(default="", repr=False)
 
     @classmethod
     def load(cls, path: Path) -> NativeEnvironment:
@@ -44,6 +46,7 @@ class NativeEnvironment:
         expected = set(cls.__dataclass_fields__)
         # Added 2026-12; older deployment files without it keep working and trust no proxy.
         values.setdefault("trusted_proxy_cidrs", "")
+        values.setdefault("healthcode_openrouter_key", "")
         if set(values) != expected:
             raise ValueError("Environment keys differ from the typed settings contract")
         instance = cls(
@@ -62,6 +65,7 @@ class NativeEnvironment:
             site_url=values["site_url"],
             wp_environment_type=values["wp_environment_type"],
             trusted_proxy_cidrs=parse_networks(values["trusted_proxy_cidrs"]),
+            healthcode_openrouter_key=values["healthcode_openrouter_key"],
         )
         if not 1 <= instance.wp_port <= 65535:
             raise ValueError("Invalid WordPress port")
@@ -72,6 +76,9 @@ class NativeEnvironment:
             raise ValueError("Invalid site URL")
         if instance.wp_environment_type == "production" and parsed.scheme != "https":
             raise ValueError("Production requires HTTPS")
+        key = instance.healthcode_openrouter_key
+        if key and (not key.startswith("sk-or-") or any(c.isspace() for c in key)):
+            raise ValueError("HEALTHCODE_OPENROUTER_KEY must be an OpenRouter key or empty")
         if not all((instance.db_password, instance.db_root_password, instance.admin_password)):
             raise ValueError("Required private credentials are missing")
         return instance

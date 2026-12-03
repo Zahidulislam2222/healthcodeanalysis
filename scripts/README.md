@@ -13,8 +13,12 @@ This folder mixes **current** build tooling for the design source with the **ret
 | `generate_frontend_media.py` | Offline, one-time media generation (needs a private API key in `.env`; **paid**) |
 | `export_static_site.py` | Deterministic WordPress → static export plus a public content index |
 | `extract_wpress_assets.py`, `restore_wpress_wp_content.py`, `repair_pages_export.py` | Import and repair helpers for the original `.wpress` archive |
-| `run-all-tests.sh` | Runs every committed offline suite (10 suites) with one summary line each; lists the live-stack suites without running them |
+| `run-all-tests.sh` | Runs every committed offline suite (12 suites, including the PHP AI guide endpoint suite) with one summary line each; lists the live-stack suites without running them |
+| `run-coverage.sh` | Coverage over both builds and the offline Python suites; floors: V1 toolkit 55%, total ratchet 54% |
 | `slo_report.py` | Turns uptime-probe run history into a 30-day success ratio and reports monitoring gaps separately |
+| `draft_articles.py` | SEO article drafts for editorial review (**paid**; config `configs/seo-drafts.json`): writes unverified `noindex` drafts to the ignored `drafts/` folder and never publishes. A provider failure stops the run, keeps the summary and counts the reservation; topics beyond `max_drafts_per_run` are listed as `not_attempted`; an empty key file is a clear error |
+| `evaluate_ai_guide.py` | Runs a held-out case set against the AI guide endpoint and grades it; accepts loopback or private targets only (**paid** per answered case) |
+| `load_probe.py` | Closed-loop load probe; refuses any target other than loopback or private addresses |
 
 The native WordPress build lives in [`../wordpress-native/scripts/`](../wordpress-native/).
 

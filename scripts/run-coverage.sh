@@ -9,13 +9,13 @@ cd "$(dirname "$0")/.."
 export PYTHONIOENCODING=utf-8
 V1_TOOLKIT="scripts/clone_site.py,scripts/config_validator.py,scripts/content_swapper.py,scripts/deploy_customer.py,scripts/elementor_parser.py,scripts/wp_client.py"
 V1_FLOOR=55
-COVERAGE_TOTAL_FLOOR=53
+COVERAGE_TOTAL_FLOOR=54
 cov() { python -m coverage run -a "$@"; }  # source list: pyproject.toml [tool.coverage.run]
 
 python -m coverage erase
 cov scripts/build_frontend.py
 cov wordpress-native/scripts/build_native.py
-for pattern in "test_native_*.py" test_frontend.py test_static_export.py test_admin_security_headers.py test_slo_report.py; do
+for pattern in "test_native_*.py" test_frontend.py test_static_export.py test_admin_security_headers.py test_slo_report.py test_seo_drafts.py; do
   cov -m unittest discover -s tests -p "$pattern"
 done
 for suite in test_phase1 test_phase2_4 test_phase6 test_e2e_swap; do

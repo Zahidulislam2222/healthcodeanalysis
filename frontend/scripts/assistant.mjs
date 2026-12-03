@@ -100,8 +100,8 @@ export function respond(rawQuery, knowledge, policy, labels) {
   const query = String(rawQuery ?? '').trim();
   if (!query) return {kind: 'empty', message: labels.assistant_intro, sources: []};
   if (query.length > policy.max_query_chars) return {kind: 'too_long', message: labels.assistant_too_long, sources: []};
-  // Fold apostrophe look-alikes (curly, modifier letter, grave/acute, prime, fullwidth) before safety matching.
-  const text = query.replace(/[\u2018\u2019\u02bc\u0060\u00b4\u2032\uff07]/g, "'");
+  // Fold apostrophe look-alikes before safety matching; the class is shared with the server (site.config.json).
+  const text = query.replace(new RegExp(policy.apostrophe_fold, 'g'), "'");
   if (matchesAny(text, policy.emergency_patterns)) return {kind: 'emergency', message: labels.assistant_emergency, sources: []};
   if (matchesAny(text, policy.medical_patterns)) {
     return {kind: 'medical', message: labels.assistant_medical, sources: search(query, knowledge, policy)};

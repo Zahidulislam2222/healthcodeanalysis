@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once __DIR__ . '/publishing.php';
 require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/library-controls.php';
+require_once __DIR__ . '/guide-ai.php';
 
 function hcn_data( $name ) {
     $allowed = array( 'site', 'config', 'tools', 'editor-fields' );
@@ -92,6 +93,9 @@ add_action( 'wp_footer', function () {
     $site = hcn_data( 'site' ); $config = hcn_data( 'config' );
     $config['search_index'] = plugins_url( 'assets/library-index.json', __FILE__ );
     $config['frontier']['video_url'] = plugins_url( 'assets/neural-film.mp4', __FILE__ );
+    // Optional AI answers are advertised only when enabled in data/assistant-ai.json and a key is configured.
+    $ai = hcn_ai_settings();
+    $config['assistant']['ai'] = array( 'enabled' => hcn_ai_available(), 'endpoint' => rest_url( $ai['rest_namespace'] . $ai['rest_route'] ), 'max_routes' => (int) $ai['max_client_routes'] );
     echo '<script type="application/json" id="frontend-config">' . wp_json_encode( array( 'client' => $config, 'labels' => $site['labels'], 'tools' => hcn_data( 'tools' ) ), JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
     // Trusted, locally generated application-dialog template; never accepts request content.
     require __DIR__ . '/templates/dialogs.php';

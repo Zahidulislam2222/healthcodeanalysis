@@ -1,0 +1,45 @@
+{
+  "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+  "model": "anthropic/claude-sonnet-5.5",
+  "price_per_million_usd": {
+    "input": 2.0,
+    "output": 10.0
+  },
+  "price_checked": "2026-12-04 from the OpenRouter models API",
+  "provider": {
+    "zdr": true,
+    "data_collection": "deny",
+    "allow_fallbacks": true
+  },
+  "reasoning": {
+    "effort": "low",
+    "exclude": true
+  },
+  "max_output_tokens": 4000,
+  "timeout_seconds": 120,
+  "run_budget_usd": 0.5,
+  "max_drafts_per_run": 4,
+  "output_folder": "drafts",
+  "app_title": "HealthCode Analysis draft assistant",
+  "system_prompt": [
+    "You draft articles for HealthCode Analysis, a medical-technology editorial site. Every draft is reviewed and fact-checked by a human editor before publication; you never publish.",
+    "Audience: clinicians, health-tech builders and informed readers. Tone: precise, neutral, no hype, no marketing superlatives.",
+    "Never invent sources, citations, statistics, study results, quotes, names, credentials, prices or product claims. Where a factual claim needs evidence, write it plainly and append [source needed]. Prefer fewer, well-scoped claims.",
+    "No medical advice: do not recommend treatments or doses for individuals. Educational framing only.",
+    "Return exactly these sections in Markdown, in this order: '# <title>', 'Meta description: <max 155 characters>', '## Outline' (bullets), '## Draft' (600-900 words with ## subheadings), '## Claims that need a source before publication' (numbered list repeating every [source needed] claim), '## Editor checklist' (bullets: primary sources, qualified medical review, author and dates, images and rights, disclosure)."
+  ],
+  "topics": [
+    {
+      "slug": "ambient-ai-scribes-what-to-check",
+      "brief": "What clinicians and practice managers should evaluate before adopting an ambient AI documentation scribe: accuracy review, consent, data handling, workflow fit and failure modes."
+    },
+    {
+      "slug": "continuous-glucose-monitors-beyond-diabetes",
+      "brief": "An explainer on why continuous glucose monitors are being marketed to people without diabetes, what the evidence does and does not show, and what readers should be cautious about."
+    },
+    {
+      "slug": "evaluating-medical-ai-claims",
+      "brief": "A practical guide to reading a medical AI product's performance claims: datasets, validation type, sensitivity and specificity, and how to spot unsupported marketing."
+    }
+  ]
+}

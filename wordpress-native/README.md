@@ -12,7 +12,7 @@ Representative heading and button edits through visible Elementor controls, and 
 
 ## Local configuration and import
 
-Use `.env.example` as the environment contract and keep actual credentials in ignored `.env` and the root recovery file. The typed loader is `scripts/native_settings.py`. Pin the resolved container image digests for a release; examples are not verification of a later image.
+Use `.env.example` as the environment contract and keep actual credentials in ignored `.env` and the root recovery file. The typed loader is `wordpress-native/scripts/native_settings.py`. Pin the resolved container image digests for a release; examples are not verification of a later image.
 
 After an approved build, use the cache-safe local importer rather than calling the PHP import directly:
 
@@ -33,7 +33,9 @@ Pass the installed Docker executable path when it is not on PATH. This command r
 
 - Environment and private access: typed native environment and `.env.example`.
 - Public notices, feature flags, editorial eligibility and response policy: `data/public-notices.json` and `data/publishing-policy.json`.
-- Gateway limits, timeouts and trusted proxy networks: `data/delivery.json`.
+- Gateway limits (including the anonymous cache-bypass limits and the AI route's own limits: 6 requests/min per address, burst 5, 2 concurrent in total, 4 KB body), timeouts and trusted proxy networks: `data/delivery.json`.
+- Site guide AI answers (deployed 4 December 2026): `data/assistant-ai.json` (model, prices, daily budget, limits, system prompt; `"enabled": false` switches them off). The OpenRouter key is the `HEALTHCODE_OPENROUTER_KEY` environment variable, passed only to the `web` container (not to the `cli` tools service); empty disables AI answers. Use a separate, credit-capped key per environment. The REST route is in `plugin/guide-ai.php`; it accepts only requests through the gateway's dedicated location, which sets `X-HealthCode-Guide` there and clears it elsewhere. Behaviour tests: `tests/guide_ai_test.php`.
+- Route slugs: `scripts/import.php` renames an unpublished page that holds a route's slug (for example WordPress's default privacy draft) and fails if a route does not get its slug.
 - Native SVG contextual colors: `data/icon-palette.json`, reflecting the approved frontend color system. Preserve rule order: outlined buttons precede filled buttons.
 - Capacity assumptions: `data/capacity-plan.json`; its generated output is arithmetic, never a benchmark.
 - Source content and design: the existing `frontend/` data, templates, styles and assets.
@@ -42,7 +44,7 @@ The publisher excludes unverified demonstration articles from indexing, emits tr
 
 ## Evidence and limitations
 
-Local and public evidence includes the representative editor round trip, 13 interaction scenarios, 11 motion/accessibility states, 21 HTTP security checks and 11 native/configuration regression tests. Full separate-host SQL/content restoration passed before native production activation. Final 141-file and project-Caddy SHA256 parity passed. A 28-request public proxy test verified real-client rate limiting despite forged application headers. See docs/VERIFICATION.md for scope and exceptions.
+Local and public evidence includes the representative editor round trip, 13 interaction scenarios, 11 motion/accessibility states, 21 HTTP security checks, 31 native contract/configuration/hardening tests and 48 AI guide endpoint checks (4 December 2026). Full separate-host SQL/content restoration passed before native production activation. Final 141-file and project-Caddy SHA256 parity passed; the AI-answers release on 4 December 2026 passed 129/129-file server-side SHA-256 parity. A 28-request public proxy test verified real-client rate limiting despite forged application headers. See docs/VERIFICATION.md for scope and exceptions.
 
 Two Factor 0.16.0 is installed locally and on the verified public release. Password-only access is withheld; invalid TOTP is rejected; valid TOTP opens the dashboard and Elementor. Recovery values are private. Do not disable MFA for convenience when updating browser tests.
 
@@ -50,7 +52,7 @@ The implementation includes an anonymous NGINX HTML cache, bounded cache storage
 
 ## Security pipeline activation
 
-The repository contains a separate native security workflow covering the native build, configuration/behavior contracts, lint, types, Bandit, Semgrep, PHP syntax and Gitleaks. As of 4 December 2026 it is configured to run on pushes to `main` and on pull requests (public repository, standard runners), with every action pinned to a commit SHA. The `HEALTHCODE_ACTIONS_ENABLED` repository variable remains the kill switch; no green run is recorded yet. There is no paid AI-review job. Local results and the machine's mandatory edit scan remain separate evidence; a workflow definition is not a successful CI run.
+The repository contains a separate native security workflow covering the native build, configuration/behavior contracts, lint, types, Bandit, Semgrep, PHP syntax and Gitleaks. As of 4 December 2026 it runs on pushes to `main` and on pull requests (public repository, standard runners), with every action pinned to a commit SHA. The `HEALTHCODE_ACTIONS_ENABLED` repository variable remains the kill switch. Pull request #7 ran green. There is no paid AI-review job. Local results and the machine's mandatory edit scan remain separate evidence; a workflow definition is not a successful CI run.
 
 ## Related documentation
 
