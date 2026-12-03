@@ -400,7 +400,7 @@ def test_requirement_6_clone_site():
             step in script
             for step in [
                 "Clone WordPress Files",
-                "Update wp-config",
+                "settings to wp-config",
                 "Import Database",
                 "Search-Replace Domain",
                 "Flush Caches",

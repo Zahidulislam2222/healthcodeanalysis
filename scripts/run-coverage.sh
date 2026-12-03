@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 export PYTHONIOENCODING=utf-8
 V1_TOOLKIT="scripts/clone_site.py,scripts/config_validator.py,scripts/content_swapper.py,scripts/deploy_customer.py,scripts/elementor_parser.py,scripts/wp_client.py"
 V1_FLOOR=55
-COVERAGE_TOTAL_FLOOR=51
+COVERAGE_TOTAL_FLOOR=53
 cov() { python -m coverage run -a "$@"; }  # source list: pyproject.toml [tool.coverage.run]
 
 python -m coverage erase
