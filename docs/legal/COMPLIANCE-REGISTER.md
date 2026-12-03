@@ -1,8 +1,8 @@
 # Compliance register
 
-**Last reviewed:** 4 December 2026. **Not legal advice.** Applicability depends on the operator's establishment, audience, revenue and actual processing. Laws change, so re-verify every row before launch.
+**Last reviewed:** 4 December 2026. **Not legal advice.** Applicability depends on the operator's establishment, audience, revenue and actual processing. Laws change, so re-verify every row before launch. The reasoning behind each row (why a law applies or not today, and what would trigger it) is in [LAW-APPLICABILITY.md](LAW-APPLICABILITY.md); a qualified lawyer and a named legal operator must review both before any data collection, monetisation or new feature.
 
-**Status key:** **N/A (demo)** = not triggered by current features · **Addressed** = engineering controls in place for the current scope · **Gate** = must be satisfied before the named feature is enabled · **Operator** = requires the legal operator's facts or decision · **Mitigated, not resolved** = controls reduce the risk, a residual risk remains and needs an Operator decision.
+**Status key:** **N/A (not triggered)** = not triggered by current features · **Addressed** = engineering controls in place for the current scope · **Gate** = must be satisfied before the named feature is enabled · **Operator** = requires the legal operator's facts or decision · **Mitigated, not resolved** = controls reduce the risk, a residual risk remains and needs an Operator decision.
 
 ## 1. Current data inventory (what triggers most of these laws)
 
@@ -29,8 +29,8 @@
 | **ePrivacy Directive** Art. 5(3), cookies and storage | Storing or reading information on a device | **Addressed:** only strictly necessary or user-requested storage ([COOKIES-AND-STORAGE.md](COOKIES-AND-STORAGE.md)) | Prior consent with real pre-consent blocking, equal refusal and withdrawal before any analytics or ads. |
 | **EU AI Act** (Reg. 2024/1689) Art. 50 transparency | AI systems interacting with people or generating synthetic content | **Addressed:** artwork disclosed as AI-generated; search and the "Ask the library" matching are deterministic. The optional "Ask AI" answers are disclosed at first interaction (notice next to the button before anything is sent) and every answer is labelled "AI answer · may be wrong" ([AI-TRANSPARENCY.md](AI-TRANSPARENCY.md)) | Reassess the operator's role and the disclosures before any change to the AI feature. Commission guidance states Art. 50 applies from 2 August 2026. |
 | **Medical Device Regulation** (Reg. 2017/745), MDCG 2019-11 | Software intended for diagnosis/treatment of individuals | **Addressed:** tools are educational and bounded ([MEDICAL-DISCLAIMER.md](MEDICAL-DISCLAIMER.md)) | Qualification and classification decision before any patient-specific clinical use. |
-| **European Accessibility Act** (Dir. 2019/882) | Covered products/services such as e-commerce | **N/A (demo):** no covered service | Reassess if checkout or other covered services are added. |
-| **Digital Services Act** | Hosting third-party content | **N/A (demo):** no user-generated content | Notice-and-action, terms and transparency duties if comments or uploads are added. |
+| **European Accessibility Act** (Dir. 2019/882) | Covered products/services such as e-commerce | **N/A (not triggered):** no covered service | Reassess if checkout or other covered services are added. |
+| **Digital Services Act** | Hosting third-party content | **N/A (not triggered):** no user-generated content | Notice-and-action, terms and transparency duties if comments or uploads are added. |
 
 ## 3. United Kingdom
 
@@ -43,17 +43,17 @@
 
 | Law / rule | Trigger | Current status | Gate |
 |---|---|---|---|
-| **HIPAA** | Covered entities and business associates handling PHI | **N/A (demo):** not a covered entity; no PHI | Reassess for any provider/health-plan client or PHI workflow; a BAA is required with vendors. |
-| **FTC Health Breach Notification Rule** (16 CFR 318) | Vendors of personal health records not covered by HIPAA | **N/A (demo):** no identifiable health records stored | Assess before storing or syncing health data. |
+| **HIPAA** | Covered entities and business associates handling PHI | **N/A (not triggered):** not a covered entity or business associate; no PHI | Reassess for any provider/health-plan client or PHI workflow; a BAA is required with vendors. |
+| **FTC Health Breach Notification Rule** (16 CFR 318) | Vendors of personal health records not covered by HIPAA | **N/A (not triggered):** no identifiable health records stored | Assess before storing or syncing health data. |
 | **FTC Act §5** (unfair/deceptive practices) | Any public claims | **Addressed:** no invented credentials, ratings or compliance claims | Keep privacy statements accurate as features change. |
 | **Washington My Health My Data Act**; Nevada SB 370; Connecticut consumer-health-data provisions | Collecting consumer health data (no revenue threshold in Washington) | **Mitigated, not resolved.** No question text is stored server-side. An "Ask AI" question that slips past the patterns could pass consumer health data to the model provider; controls as for GDPR Art. 9 above. **Operator** decision required before commercial use | Consumer health data privacy policy, consent, and no geofencing around health facilities. |
 | **CCPA/CPRA** (California) and other state comprehensive privacy laws | Statutory thresholds (revenue, consumer volume, or revenue share from selling/sharing data) | **Operator** | Notices, rights requests, opt-out of sale/sharing, honoring Global Privacy Control where required. |
-| **COPPA** | Child-directed service, or actual knowledge of users under 13 | **N/A (demo):** general audience; no accounts | Assess before accounts or age-specific content. |
-| **FTC Endorsement Guides** (16 CFR 255) and **Consumer Reviews and Testimonials Rule** (16 CFR 465) | Affiliate links, sponsored content, reviews | **Addressed:** no affiliates; demonstration reviews labelled unverified | Clear nearby disclosure; no fake or unverifiable reviews. |
+| **COPPA** | Child-directed service, or actual knowledge of users under 13 | **N/A (not triggered):** general audience; no accounts | Assess before accounts or age-specific content. |
+| **FTC Endorsement Guides** (16 CFR 255) and **Consumer Reviews and Testimonials Rule** (16 CFR 465) | Affiliate links, sponsored content, reviews | **Addressed:** no affiliates; imported reviews have not completed editorial verification, are labelled unverified and are `noindex` | Clear nearby disclosure; no fake or unverifiable reviews. |
 | **FDA clinical decision support** guidance | Software supporting patient-specific clinical decisions | **Addressed:** educational only | Regulatory assessment before clinical use. |
 | **ADA** (Title III, per DOJ web guidance) | Public accommodations online | **Operator** | WCAG 2.2 AA audit ([ACCESSIBILITY.md](ACCESSIBILITY.md)). |
-| **CAN-SPAM** | Commercial email | **N/A (demo):** no newsletter | Identification, physical address, working unsubscribe honored within 10 business days. |
-| **DMCA §512** safe harbor | Hosting user-uploaded content | **N/A (demo)** | Register a designated agent with the US Copyright Office; takedown process ([EDITORIAL-AND-COPYRIGHT-POLICY.md](EDITORIAL-AND-COPYRIGHT-POLICY.md)). |
+| **CAN-SPAM** | Commercial email | **N/A (not triggered):** no newsletter or other email | Identification, physical address, working unsubscribe honored within 10 business days. |
+| **DMCA §512** safe harbor | Hosting user-uploaded content | **N/A (not triggered):** no user-uploaded content | Register a designated agent with the US Copyright Office; takedown process ([EDITORIAL-AND-COPYRIGHT-POLICY.md](EDITORIAL-AND-COPYRIGHT-POLICY.md)). |
 | State breach-notification laws | Breach of residents' personal information | **Addressed:** process defined | Per-state assessment during an incident. |
 
 ## 5. Bangladesh
@@ -66,6 +66,7 @@
 
 - Data minimization by design: browser-only tools and search, and no analytics.
 - Security of processing: MFA, a hardened attack surface, CSP, rate limiting, internal-only database ([THREAT-MODEL.md](../THREAT-MODEL.md)).
+- Law-by-law applicability assessment with triggers and required controls: [LAW-APPLICABILITY.md](LAW-APPLICABILITY.md).
 - Tested backup and restore ([BACKUP-AND-DISASTER-RECOVERY.md](../BACKUP-AND-DISASTER-RECOVERY.md)).
 - Indexing restricted to editorially eligible content; no fabricated structured data.
 - Feature flags that keep collection off: [`publishing-policy.json`](../../wordpress-native/data/publishing-policy.json).

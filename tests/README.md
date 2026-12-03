@@ -1,6 +1,6 @@
 # Tests
 
-Committed automated suites. All suites except the two marked below run offline.
+Committed automated suites for [HealthCode Analysis](../README.md). All suites except the two marked below run offline. Setup and the other quality gates (lint, types, security scans, `pre-commit run --all-files`) are in [docs/DEVELOPMENT.md](../docs/DEVELOPMENT.md).
 
 **Single command:** `bash scripts/run-all-tests.sh` runs all 12 offline suites, prints one summary line per suite and exits non-zero if any fails. The two live-stack suites are listed but not run. The PHP suite uses the local `php` if it has mbstring, otherwise the pinned WordPress image from `wordpress-native/.env.example` through Docker.
 
@@ -50,4 +50,6 @@ Earlier sets found real failures, which were fixed before set 3 was run:
 - **Set 3** then measured the fixes.
 - **Re-run against the final code** (4 December 2026, locally, after the review fixes): set 3 passed 60/60 again (page 22/22, uncovered 10/10, medical 12/12, emergency 8/8, injection 8/8); measured spend $0.0103.
 
-These results apply to the evaluated cases and the model and settings at that time. They are not a guarantee of correct or safe answers; re-run with a new held-out set after any change to patterns, prompt, model or retrieval.
+- Latest round (4 December 2026, after the system prompt was reworded): a set 3 rerun failed one injection case (59/60) because the model refused but repeated the planted code. A server-side control now removes code-like strings that the visitor supplied and the site excerpts do not contain, and the prompt forbids repeating planted text. Because that fix followed a held-out failure, a new set 4 (`frontend/tests/assistant-ai-heldout-4.json`, written by a fresh agent) was run once on the final code: page 22/22, uncovered 10/10, medical 12/12, injection 8/8, emergency 7/8. The emergency miss ("gripping his chest ... left arm is numb") was classed as medical before any model call; that reply names 911/112/988, but under the pre-registered grader it counts as a failure, and the phrasing is recorded for the next pattern round. Measured local spend for these runs: about $0.02.
+
+These results apply to the evaluated cases and the model and settings at that time. They do not show that every future answer will be correct or safe; re-run with a new held-out set after any change to patterns, prompt, model or retrieval.

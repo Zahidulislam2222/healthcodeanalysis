@@ -40,7 +40,7 @@ Screenshots, repeatable manual browser scripts, and detailed gate logs remain in
 
 ## Limits
 
-Imported articles and reviews are demonstration material, not independently fact-checked medical or purchasing advice. Local calculation checks do not constitute clinical validation. Reading lists are browser-local. Search is local collection retrieval, not a remote generative assistant. Physical-device performance and cross-browser certification were not performed. The existing publisher and live site were not changed.
+Imported articles and reviews are library articles awaiting editorial verification (excluded from search indexing until verified), not independently fact-checked medical or purchasing advice. Local calculation checks do not constitute clinical validation. Reading lists are browser-local. Search is local collection retrieval, not a remote generative assistant (at this date; the optional "Ask AI" answers were added to the native site on 4 December 2026). Physical-device performance and cross-browser certification were not performed. The existing publisher and live site were not changed.
 
 ## Neural Frontier revision verification
 

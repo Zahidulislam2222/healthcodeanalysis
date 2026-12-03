@@ -257,6 +257,20 @@ function hcn_ai_clean_answer( $text, $limit ) {
     return mb_substr( $text, 0, $limit );
 }
 
+/**
+ * Injection canaries: a code-like string (letters and digits, 4+ characters) that the visitor supplied
+ * and the site excerpts do not contain is removed from the answer, so the model cannot be made to
+ * echo planted codes even while refusing.
+ */
+function hcn_ai_drop_echoed_codes( $answer, $question, $excerpts ) {
+    if ( ! preg_match_all( '/[A-Za-z0-9][A-Za-z0-9_-]{3,}/', (string) $question, $found ) ) { return $answer; }
+    foreach ( array_unique( $found[0] ) as $token ) {
+        if ( ! preg_match( '/\d/', $token ) || ! preg_match( '/[A-Za-z]/', $token ) || false !== stripos( (string) $excerpts, $token ) ) { continue; }
+        $answer = str_ireplace( $token, '', (string) $answer );
+    }
+    return $answer;
+}
+
 function hcn_ai_reply( $status, $body ) {
     $response = new WP_REST_Response( $body, $status );
     $response->header( 'Cache-Control', 'private, no-store' );
@@ -370,6 +384,7 @@ function hcn_ai_handle( WP_REST_Request $request ) {
     $data = ( ! is_wp_error( $result ) && 200 === (int) wp_remote_retrieve_response_code( $result ) ) ? json_decode( wp_remote_retrieve_body( $result ), true ) : null;
     hcn_ai_settle( $option, $worst_case, hcn_ai_call_cost( $result, $data, $worst_case, $settings ) );
     $answer = is_array( $data ) ? (string) ( $data['choices'][0]['message']['content'] ?? '' ) : '';
+    $answer = hcn_ai_drop_echoed_codes( $answer, $question, implode( ' ', $excerpts ) );
     $answer = hcn_ai_clean_answer( $answer, (int) $settings['max_answer_chars'] );
     if ( '' === $answer ) { return hcn_ai_reply( 502, array( 'kind' => 'unavailable' ) ); }
     preg_match_all( '/\[(\d)\]/', $answer, $cited );

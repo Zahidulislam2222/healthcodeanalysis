@@ -1,6 +1,6 @@
 # Operations runbook
 
-Routine procedures for the live native publication. Host names, credentials, key paths and provider account details are **deliberately excluded** from this public file; operators keep them in the private recovery record.
+Routine procedures for the live native publication (current stage: a single-origin deployment behind Cloudflare; see [SCALABILITY-AND-RELIABILITY.md](SCALABILITY-AND-RELIABILITY.md)). Service level objectives and the error-budget policy that governs releases are in [SERVICE-LEVELS.md](SERVICE-LEVELS.md). Host names, credentials, key paths and provider account details are **deliberately excluded** from this public file; operators keep them in the private recovery record.
 
 ## 1. Golden rules
 
@@ -30,6 +30,8 @@ Routine procedures for the live native publication. Host names, credentials, key
 ### Release mechanics (public-safe outline)
 
 The private release scripts follow these steps. Hosts, users, passwords and server paths are kept in the private record, not here.
+
+Latest production release: 129/129 files SHA-256 identical on the server; HTTP/security checks 21/21; browser interactions 13/13.
 
 1. **Build** locally with `python wordpress-native/scripts/build_native.py --environment <deployment env file>`.
 2. **Snapshot and drift check** every file the release will change: the plugin tree, the gateway configuration, the compose file and the environment file. Save a copy of each live file. If any live file differs from what local expects, stop and reconcile first.
@@ -80,9 +82,17 @@ Rolling back routing and recovering WordPress content are **separate** operation
 
 After rotation, update the environment/secret store, redeploy, verify, and record the rotation date (not the value) in the private record.
 
-## 7. Monitoring (roadmap Phase 1)
+## 7. Monitoring and SLO reporting
 
 **Current (4 December 2026):** `.github/workflows/uptime.yml` probes the public homepage every 15 minutes from GitHub-hosted runners (one location). A probe passes on HTTP 200, a page marker and exactly one `Strict-Transport-Security` header; a failure opens or updates an "Uptime probe failing" issue. `scripts/slo_report.py` computes the 30-day success ratio from run history and reports monitoring gaps separately. The probe starts only once the workflow is on the default branch and the `HEALTHCODE_ACTIONS_ENABLED` variable is on, so **no SLO measurement exists yet**. A second probe location is not set up.
+
+**Monthly SLO report** (once measurement has started):
+
+```bash
+GITHUB_TOKEN=<read-only token> python scripts/slo_report.py --repo Zahidulislam2222/healthcodeanalysis --days 30 --target 0.99
+```
+
+Publish the success ratio and the monitoring coverage side by side; apply the error-budget actions in [SERVICE-LEVELS.md](SERVICE-LEVELS.md#4-error-budget-policy) before approving risky releases.
 
 **Target state:**
 

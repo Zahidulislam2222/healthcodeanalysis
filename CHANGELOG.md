@@ -4,23 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Added
-- Public documentation set: architecture, roadmap (10k → 1M readers, 99% SLO), threat model, incident response, backup and disaster recovery, operations runbook, development guide and a documentation index (`docs/`).
-- Legal and compliance pack (`docs/legal/`): compliance register (EU, UK, US, Bangladesh), medical disclaimer, cookie and storage inventory, service-provider list, AI transparency, accessibility statement, editorial and copyright policy, and privacy/terms launch templates.
-- Community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `THIRD-PARTY-NOTICES.md`, issue and pull request templates, `CODEOWNERS`.
-- READMEs for `workers/askme`, `scripts`, `tests`, `docker` and `deploy/shared-vps`.
-
 ### Changed
-- README rewritten around the current native Elementor release; historical automation details moved to `scripts/README.md`.
-- `SECURITY.md` scope updated to the native runtime, with a safe-harbor statement.
-- Scalability document extended with a 1M-reader reference architecture and an error-budget policy.
-- GitHub Actions: `actions/checkout` v6 → v7 and `actions/setup-node` v4 → v6 across all workflows (reviewed release notes; workflows remain manual and guarded). Supersedes Dependabot pull requests #3 and #4. setup-node v7 exists; v6 was kept to match the reviewed Dependabot change, and v7 is left for a separate update once CI is active.
-- Fixed missing-space typos in the native README, verification, acceptance and scalability documents.
-- `requirements-dev.txt` now includes mypy and bandit so the documented gates run from a clean install.
-- Public technical overview (`docs/PUBLIC-TECHNICAL-OVERVIEW.md`) extended in place with 24 September 2026 additions: the new documentation set, threat model and vulnerability reporting, UK/Bangladesh and further US compliance rows, the legal pack, accessibility statement, error-budget policy, incident response, proposed recovery objectives, the 316-check offline rerun, the still-public legacy AskMe route and the phased roadmap. No existing text was removed.
-
-### Security
-- `out.txt` (local scratch output) is now git-ignored to prevent committing private correspondence.
+- `README.md` rewritten as a complete front page: features (library, reviews, insights, six educational tools, reading list, "Ask the library" with optional "Ask AI"), an architecture diagram (Cloudflare → Caddy TLS → nginx gateway → WordPress/PHP + MySQL; OpenRouter for "Ask AI"), stack versions, a security and privacy summary, measured origin capacity and the staged path to 1M+ readers (a target), the 99% monthly availability objective (no measured figure yet), a legal summary, the release process and a documentation index. Workflow status badges come from the real `ci.yml` and `security-ci.yml` workflows.
+- READMEs and contributor documents reworded to describe the site accurately: imported library articles awaiting editorial verification (excluded from search indexing until verified); educational tools, not clinically validated; no accounts, no health-data collection, no analytics or ads. The documentation index now links `docs/SERVICE-LEVELS.md` and `docs/legal/LAW-APPLICABILITY.md`.
+- The documentation set added on 24 September 2026, previously listed here as unreleased, is now recorded under its date.
 
 ## 2026-12-04: Site guide and AI answers, monitoring, backups and AskMe removal
 
@@ -38,7 +25,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - AI held-out set 3 (`frontend/tests/assistant-ai-heldout-3.json`, pre-registered, written by a fresh agent) re-run locally against the final code: 60/60 (page 22/22, uncovered 10/10, medical 12/12, emergency 8/8, injection 8/8), measured spend $0.0103. Runner: `scripts/evaluate_ai_guide.py`.
 - Model spend for the AI answers in this phase: evaluations and development calls about $0.14 in total, live verification about $0.0006, and about $0.0009 of local verification requests that reached the model because the local gateway had not reloaded. Ongoing production spend is capped by the $0.16 daily budget (about $5/month at most).
 - Two new deterministic-guide held-out sets written by fresh agents (`frontend/tests/assistant-heldout-2.json`, `assistant-heldout-3.json`), with floors for sets 1–3 in `frontend/tests/assistant-heldout.test.mjs`.
-- PHP behaviour suite `wordpress-native/tests/guide_ai_test.php` (48 checks), run by `scripts/run-all-tests.sh` with local PHP if it has mbstring, otherwise in the pinned WordPress image.
+- Public wording release (4 December 2026, content release with a database recovery point taken first): visitor-facing text no longer uses "demo" wording; imported articles are labelled "Pending review" and the policies describe the actual status. Pages were re-imported only after a check showed no editor changes would be lost; stored content equals the import for 66/66 pages, header and footer; live HTTP/security 21/21 and interactions 13/13.
+- Planted-code control for "Ask AI": answers can no longer repeat visitor-supplied codes that the site excerpts do not contain. A set 3 rerun had failed one injection case (59/60: the model refused but repeated the code); a new held-out set 4 then ran once on the final code: page 22/22, uncovered 10/10, medical 12/12, injection 8/8, emergency 7/8 (the miss was classed as medical before any model call; that reply names 911/112/988).
+- PHP behaviour suite `wordpress-native/tests/guide_ai_test.php` (50 checks), run by `scripts/run-all-tests.sh` with local PHP if it has mbstring, otherwise in the pinned WordPress image.
 - SEO draft generator (`scripts/draft_articles.py`, `configs/seo-drafts.json`): writes unverified, `noindex` Markdown drafts for editorial review into the ignored `drafts/` folder, flags claims with `[source needed]`, never publishes, and enforces a $0.50 per-run budget. First run: 3 drafts for $0.0765. Tests: `tests/test_seo_drafts.py`.
 - Paid origin-component load test on two temporary GCP VMs (3 December 2026, about $0.19, deleted after 24 minutes): cached pages about 1,390 req/s at the production gateway CPU limit and about 6,000 req/s at 2 CPUs; uncached PHP 3.7–4.3 req/s with 1 web CPU. Cloudflare, Caddy and internet latency were not represented. See `docs/SCALABILITY-AND-RELIABILITY.md`.
 
@@ -47,8 +36,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Pre-commit now runs Gitleaks (staged), Bandit and Semgrep (through a local bridge when installed; CI runs Semgrep).
 - Trusted proxy networks moved to the typed deployment variable `TRUSTED_PROXY_CIDRS` (`wordpress-native/.env.example`); production builds pass `--environment <deployment env file>` to `build_native.py`. Only private or loopback ranges no broader than /8 (IPv4) or /48 (IPv6) are accepted.
 - Local `docker/docker-compose.yml` ports bind to `127.0.0.1` only.
-- The demo WordPress copy on a separate free-tier VM was decommissioned after a verified backup.
-- Gateway CPU limit kept at 0.5 after the load test: about 1,390 cached req/s is far above this demo's traffic, and the shared VPS had no headroom to spare (a raise to 1.0 was considered and dropped).
+- A second WordPress copy on a separate free-tier VM was decommissioned after a verified backup.
+- Gateway CPU limit kept at 0.5 after the load test: about 1,390 cached req/s is far above the site's current traffic, and the shared VPS had no headroom to spare (a raise to 1.0 was considered and dropped).
 - Site guide emergency patterns widened (for example stroke signs, overdose amounts and suicide-related phrases); the medical and unavailable messages now name 911/112/988. Patterns were then widened by category against held-out set 2. Set 3, never tuned against: emergency 21/30, medical 29/30, answer 26/30, not-emergency 9/10; no emergency received plain article links. Pattern recall is best-effort; the always-visible emergency line in the dialog is the primary safety control.
 - The published privacy page moved from `/privacy-policy-2/` to `/privacy-policy/` in production (WordPress's default draft held the slug; it was renamed), and `wp_page_for_privacy_policy` points to it. The old URL now returns 404; it was never linked from the site. The importer (`wordpress-native/scripts/import.php`) now renames an unpublished page that holds a route's slug and fails if a route does not get its slug.
 - SEO drafts (`scripts/draft_articles.py`): a provider failure stops the run, keeps the summary and counts the reservation; topics beyond `max_drafts_per_run` are listed as `not_attempted`; an empty key file gives a clear error.
@@ -66,6 +55,26 @@ All notable changes to this project are documented here. The format follows [Kee
 - The CI coverage job measured every script while running only the V1 suites, so it failed after newer scripts were added.
 - First AI-answers release attempt failed on a release-script bug (`grep -c` exits 1 when it counts zero matches) and rolled back automatically, with the site healthy; the second attempt succeeded.
 - Fresh-context review of the AI answers first blocked the release (3 major, 13 minor findings); all were fixed. The re-review verdict was "ship with fixes"; the remaining minor items (offer only on an answer, IPv6 /64 keying, 4 KB body limit, privacy slug) were then fixed. Mutation checks confirmed the PHP suite catches reverting the client-IP fix, going back to `~iu` regex semantics, refunding timeouts, dropping the published-page filter and dropping the lock.
+
+## 2026-09-24: Public documentation, legal pack and community files
+
+### Added
+- Public documentation set: architecture, roadmap (10k → 1M readers, 99% SLO), threat model, incident response, backup and disaster recovery, operations runbook, development guide and a documentation index (`docs/`).
+- Legal and compliance pack (`docs/legal/`): compliance register (EU, UK, US, Bangladesh), medical disclaimer, cookie and storage inventory, service-provider list, AI transparency, accessibility statement, editorial and copyright policy, and privacy/terms launch templates.
+- Community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `THIRD-PARTY-NOTICES.md`, issue and pull request templates, `CODEOWNERS`.
+- READMEs for `workers/askme` (removed with the Worker source on 3 December 2026), `scripts`, `tests`, `docker` and `deploy/shared-vps`.
+
+### Changed
+- README rewritten around the current native Elementor release; historical automation details moved to `scripts/README.md`.
+- `SECURITY.md` scope updated to the native runtime, with a safe-harbor statement.
+- Scalability document extended with a 1M-reader reference architecture and an error-budget policy.
+- GitHub Actions: `actions/checkout` v6 → v7 and `actions/setup-node` v4 → v6 across all workflows (reviewed release notes; workflows remain manual and guarded). Supersedes Dependabot pull requests #3 and #4. setup-node v7 exists; v6 was kept to match the reviewed Dependabot change, and v7 is left for a separate update once CI is active.
+- Fixed missing-space typos in the native README, verification, acceptance and scalability documents.
+- `requirements-dev.txt` now includes mypy and bandit so the documented gates run from a clean install.
+- Public technical overview (`docs/PUBLIC-TECHNICAL-OVERVIEW.md`) extended in place with 24 September 2026 additions: the new documentation set, threat model and vulnerability reporting, UK/Bangladesh and further US compliance rows, the legal pack, accessibility statement, error-budget policy, incident response, proposed recovery objectives, the 316-check offline rerun, the still-public legacy AskMe route and the phased roadmap. No existing text was removed.
+
+### Security
+- `out.txt` (local scratch output) is now git-ignored to prevent committing private correspondence.
 
 ## 2026-09-14: Native Elementor release
 
@@ -85,9 +94,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - Retired the expiring custom domain and the cPanel hosting path; disabled automation that depended on dead infrastructure.
 - Static Cloudflare Pages publication and the AskMe Worker with a bundled content index, independent of WordPress uptime.
 
-## 2026-07-10: Admin demo DNS
+## 2026-07-10: Legacy admin DNS workflow
 ### Added
-- Optional workflow for demo tunnel DNS (now manual and disabled).
+- Optional workflow for the local admin tunnel's DNS, `.github/workflows/configure-admin-demo-dns.yml` (now manual and disabled).
 
 ## 2026-05-09
 ### Security

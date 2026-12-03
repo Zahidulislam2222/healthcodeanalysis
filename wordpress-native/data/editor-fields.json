@@ -23,7 +23,7 @@
       "label": "Editorially eligible for indexing",
       "name": "_hcn_indexable",
       "type": "true_false",
-      "instructions": "Enable only after verifying this page's claims and publication rights. Unverified demonstration articles must remain disabled. Local and staging environments remain noindex regardless of this setting.",
+      "instructions": "Enable only after verifying this page's claims and publication rights. Unverified imported articles must remain disabled. Local and staging environments remain noindex regardless of this setting.",
       "ui": 1,
       "default_value": 0
     }

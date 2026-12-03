@@ -1,5 +1,7 @@
 # HealthCode — Neural Frontier
 
+**Status (4 December 2026):** this is the original design brief from 14 September 2026. The design is now live through the native Elementor build ([wordpress-native/README.md](../wordpress-native/README.md)). Design values live once in `styles/tokens.css`; reuse existing tokens and components before adding new ones. Owner visual acceptance is still pending.
+
 ## Brief and acceptance criteria
 
 Build a local, complete, browsable medical-technology publication preview. Preserve all existing content routes, the WordPress source snapshot, and the public deployment. A one-image/one-video pilot was separately approved with a $5 maximum and used $1.891935. Cloud deployment is not authorized.

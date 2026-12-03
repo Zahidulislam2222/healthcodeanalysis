@@ -1,6 +1,6 @@
 # Scripts
 
-This folder mixes **current** build tooling for the design source with the **retained** WordPress automation toolkit from the project's first phase.
+This folder mixes **current** build, test and evaluation tooling for [HealthCode Analysis](../README.md) with the **retained** WordPress automation toolkit from the project's first phase. Test suites and results: [tests/README.md](../tests/README.md).
 
 ## Current tooling
 
@@ -45,7 +45,7 @@ python scripts/clone_site.py --source <template-domain> --target <new-domain> --
 | `healthcode-design-system/` | Dark glassmorphism theme plugin with vanilla JS animations |
 | `deploy.sh` | Historical deployment wrapper |
 
-Customer config format: [`configs/customer-template.json`](../configs/customer-template.json). Tests: 281 offline checks in [`tests/`](../tests/README.md).
+Customer config format: [`configs/customer-template.json`](../configs/customer-template.json); `configs/test-customer-demo.json` is a test customer fixture. Tests: 301 offline checks in [`tests/`](../tests/README.md) (71 + 46 + 58 + 126).
 
 ## Known issues
 

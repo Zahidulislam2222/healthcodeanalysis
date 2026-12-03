@@ -77,8 +77,8 @@
     "assistant_error": "The library couldn’t load. Check your connection and try again.",
     "copied": "Copied to clipboard",
     "copy_error": "Copy unavailable. Select the text and copy it manually.",
-    "demo": "Editorial demo",
-    "demo_notice": "This is an editorial demonstration. Imported articles and product reviews have not been independently verified. Check important claims against primary sources before relying on them.",
+    "demo": "Pending review",
+    "demo_notice": "Imported articles and product reviews have not yet been independently verified. Check important claims against primary sources before relying on them.",
     "tool_notice": "Educational use only. These tools do not diagnose conditions or recommend treatment. Inputs are processed locally and are not stored.",
     "save": "Save for later",
     "unsave": "Remove saved story",
@@ -106,7 +106,7 @@
     "assistant_help": "I’m an automated site guide, not a person. I match your words against pages published here and link to them; that part is not AI. When I find related pages, you can choose “Ask AI” to get a short AI-written answer based on them. I can’t give medical advice, read personal results or contact anyone for you.",
     "assistant_medical": "I can’t give medical advice, interpret personal symptoms or results, or suggest doses. Please ask a qualified clinician or pharmacist. If this is happening now or symptoms are severe or sudden, call 911 (US) or 112 (EU); in the US, call or text 988 for a mental-health crisis. General reading on this site, not advice for you:",
     "assistant_emergency": "I can’t help with emergencies. If someone may be in danger, call your local emergency number now (911 in the US, 112 in the EU). If you are thinking about suicide or self-harm in the US, call or text 988.",
-    "assistant_contact": "This demonstration has no staffed inbox, so I can’t pass messages to a person. The contact page explains how contact works for this site:",
+    "assistant_contact": "This site does not have a staffed inbox yet, so I can’t pass messages to a person. The contact page explains how contact works for this site:",
     "assistant_too_long": "That question is too long for me. Please shorten it to a few key words.",
     "assistant_limit": "This conversation has reached its length limit. Choose Start over to continue.",
     "assistant_disabled": "The site guide is turned off. Use Search to find pages.",
@@ -155,7 +155,7 @@
     "reviews": {
       "eyebrow": "TECHSCOPE REVIEWS",
       "title": "Beyond the\nfirst impression.",
-      "description": "A closer look at medical software, wearables, and emerging technology. Explore our demonstration review collection.",
+      "description": "A closer look at medical software, wearables, and emerging technology. Explore our review collection; reviews are pending editorial verification.",
       "group": "reviews"
     },
     "toolbox": {
@@ -191,11 +191,11 @@
         },
         {
           "heading": "Built for exploration.",
-          "text": "This edition is a working editorial and technology demonstration. It showcases a content publishing system, a browsable knowledge library, and local research tools. It is not a healthcare provider, and it does not offer diagnosis or treatment."
+          "text": "This edition brings together an editorial publishing system, a browsable knowledge library and local research tools. HealthCode Analysis is not a healthcare provider, and it does not offer diagnosis or treatment."
         },
         {
           "heading": "A thoughtful lens.",
-          "text": "Imported demonstration stories are clearly identified. Product claims and clinical information should be checked against original research, official product documentation, and qualified professional advice."
+          "text": "Imported stories that are awaiting editorial verification are clearly labelled. Product claims and clinical information should be checked against original research, official product documentation, and qualified professional advice."
         }
       ]
     },
@@ -236,10 +236,10 @@
     "affiliate-disclosure": {
       "eyebrow": "EDITORIAL TRANSPARENCY",
       "title": "Context matters.\nSo does disclosure.",
-      "description": "A clear boundary between demonstration and evidence.",
+      "description": "A clear boundary between unverified content and evidence.",
       "body": [
         {
-          "heading": "Demonstration content",
+          "heading": "Content awaiting verification",
           "text": "The imported review collection is retained to demonstrate editorial layouts and publishing behavior. Review scores, testing claims, product availability, and performance statements have not been independently verified."
         },
         {
@@ -299,7 +299,7 @@
         "number": "02",
         "word": "Question.",
         "title": "Look closer at the technology.",
-        "text": "A different lens on wearables, software, and emerging devices. Read the demo review collection with a critical eye.",
+        "text": "A different lens on wearables, software, and emerging devices. Read the review collection with a critical eye; reviews are pending editorial verification.",
         "url": "/reviews/"
       },
       {

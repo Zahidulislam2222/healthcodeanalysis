@@ -18,5 +18,5 @@
 <a class="story-image" href="{{ post.route }}" tabindex="-1" aria-hidden="true">{% if post.image %}<img src="{{ post.image }}" alt="" loading="lazy" width="800" height="560">{% else %}<span class="image-placeholder">{{ icon('layers',80) }}</span>{% endif %}<span class="image-arrow">{{ icon('diagonal') }}</span></a>
 <div class="story-content"><div class="meta"><span>{{ post.category }}</span><span>{{ post.minutes }} min read</span></div>
 <h3><a href="{{ post.route }}">{{ post.title }}</a></h3>{% if large %}<p>{{ post.excerpt }}</p>{% endif %}
-<div class="story-bottom"><span class="demo-label">Editorial demo</span><button class="icon-button save-button" data-save="{{ post.id }}" aria-label="Save for later" aria-pressed="false">{{ icon('bookmark',18) }}</button></div></div>
+<div class="story-bottom"><span class="demo-label">Pending review</span><button class="icon-button save-button" data-save="{{ post.id }}" aria-label="Save for later" aria-pressed="false">{{ icon('bookmark',18) }}</button></div></div>
 </article>{% endmacro %}

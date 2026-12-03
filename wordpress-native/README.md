@@ -1,6 +1,19 @@
 # Native Elementor implementation
 
-This is the deployed, editable WordPress implementation of the preserved Neural Frontier design. The previous static release is retained as a visual reference and rollback option. Recorded public behavior, security, editor and deployment-parity checks passed; owner visual acceptance and sustained capacity/uptime measurements remain outstanding. See [acceptance criteria](ACCEPTANCE.md), [US/EU research](docs/US-EU-RESEARCH.md) and the [capacity register](../docs/SCALABILITY-AND-RELIABILITY.md). The current evidence and remaining gates are in the [verification record](docs/VERIFICATION.md).
+This is the deployed, editable WordPress implementation of the preserved Neural Frontier design for [HealthCode Analysis](../README.md), live at <https://healthcodeanalysis.zahidul-islam.com>.
+
+| Component | Version or detail |
+|---|---|
+| WordPress / PHP | 7.1 / 8.5 (`WP_IMAGE` in `.env.example`) |
+| Page builder | Elementor Free 4.2.4; Ultimate Addons for Elementor (header/footer); Hello Elementor theme; Advanced Custom Fields |
+| Sign-in | Two Factor 0.16.0 (TOTP) |
+| Custom plugin | `healthcode-native`: design, behaviour, the six educational tools, the "Ask the library" site guide and the optional "Ask AI" REST route |
+| Compose services (`compose.yaml`) | `db`, `web`, a non-root read-only nginx `gateway`, and `cli` (profile `tools`) |
+| Edge | Caddy terminates TLS on the host; Cloudflare is in front |
+
+Build: `python wordpress-native/scripts/build_native.py [--environment <deployment .env>]`. Production gateways need `--environment` so `TRUSTED_PROXY_CIDRS` comes from the typed environment.
+
+ The previous static release is retained as a visual reference and rollback option. Recorded public behavior, security, editor and deployment-parity checks passed; owner visual acceptance and sustained capacity/uptime measurements remain outstanding. See [acceptance criteria](ACCEPTANCE.md), [US/EU research](docs/US-EU-RESEARCH.md) and the [capacity register](../docs/SCALABILITY-AND-RELIABILITY.md). The current evidence and remaining gates are in the [verification record](docs/VERIFICATION.md).
 
 ## Editing and preservation
 
@@ -40,7 +53,7 @@ Pass the installed Docker executable path when it is not on PATH. This command r
 - Capacity assumptions: `data/capacity-plan.json`; its generated output is arithmetic, never a benchmark.
 - Source content and design: the existing `frontend/` data, templates, styles and assets.
 
-The publisher excludes unverified demonstration articles from indexing, emits truthful WebSite/WebPage metadata, and does not fabricate author credentials or review ratings. Future analytics, advertising, affiliates, newsletters, public accounts and health-data collection remain disabled. Operator-specific legal and privacy information must be completed for a real client.
+The publisher excludes imported library articles awaiting editorial verification from search indexing until they are verified, emits truthful WebSite/WebPage metadata, and does not fabricate author credentials or review ratings. The tools are educational tools, not clinically validated. The site has no accounts, no health-data collection, no analytics or ads; analytics, advertising, affiliates, newsletters, public accounts and health-data collection remain disabled until the gates in the [compliance register](../docs/legal/COMPLIANCE-REGISTER.md) are met. Operator-specific legal and privacy information must be completed by a named operator ([law applicability](../docs/legal/LAW-APPLICABILITY.md)).
 
 ## Evidence and limitations
 
@@ -48,7 +61,9 @@ Local and public evidence includes the representative editor round trip, 13 inte
 
 Two Factor 0.16.0 is installed locally and on the verified public release. Password-only access is withheld; invalid TOTP is rejected; valid TOTP opens the dashboard and Elementor. Recovery values are private. Do not disable MFA for convenience when updating browser tests.
 
-The implementation includes an anonymous NGINX HTML cache, bounded cache storage, cache locking, private-request bypass and hash-based CSP. It has not demonstrated 10k–1M concurrent users or a 99% observation window. Follow the capability register and qualification gates before making those claims.
+The implementation includes an anonymous NGINX HTML cache, bounded cache storage, cache locking, private-request bypass and hash-based CSP. A paid origin-component load test on temporary cloud VMs (3 December 2026) measured about 1,390 cached requests/second at the production gateway limit of 0.5 CPU, about 6,000 at 2 CPUs, and about 4 uncached PHP requests/second per web CPU; Cloudflare, Caddy and internet latency were not included. 10k–1M+ concurrent readers is a staged architecture target, not a measured result ([capacity register](../docs/SCALABILITY-AND-RELIABILITY.md)). The 99% monthly availability objective has no measured figure yet ([service levels](../docs/SERVICE-LEVELS.md)). Follow the capability register and qualification gates before making capacity or availability claims.
+
+Daily backups run on the server, with a verified off-server copy and an isolated partial restore drill ([backup and disaster recovery](../docs/BACKUP-AND-DISASTER-RECOVERY.md)).
 
 ## Security pipeline activation
 
@@ -57,5 +72,6 @@ The repository contains a separate native security workflow covering the native 
 ## Related documentation
 
 - [Architecture](../docs/ARCHITECTURE.md) · [Threat model](../docs/THREAT-MODEL.md) · [Roadmap](../docs/ROADMAP.md)
-- [Operations runbook](../docs/OPERATIONS-RUNBOOK.md) · [Backup and disaster recovery](../docs/BACKUP-AND-DISASTER-RECOVERY.md)
+- [Operations runbook](../docs/OPERATIONS-RUNBOOK.md) · [Backup and disaster recovery](../docs/BACKUP-AND-DISASTER-RECOVERY.md) · [Service levels](../docs/SERVICE-LEVELS.md)
+- [Development guide](../docs/DEVELOPMENT.md) · [Tests](../tests/README.md) · [Design source](../frontend/README.md)
 - [Legal and compliance pack](../docs/legal/README.md): the published notices are owned by `data/public-notices.json`

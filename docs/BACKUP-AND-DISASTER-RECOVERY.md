@@ -1,6 +1,6 @@
 # Backup and disaster recovery
 
-**Status (4 December 2026):** a **daily scheduled backup** runs on the server, and a restore of one of its backups into an isolated database container is **verified** (database and content archive only). Automated off-site copies, encryption of off-server copies and timed full-runtime RTO/RPO drills are **planned** (roadmap Phase 1).
+**Status (4 December 2026):** a **daily scheduled backup** runs on the server, and a restore of one of its backups into an isolated database container is **verified** (database and content archive only). Automated off-site copies, encryption of off-server copies and a timed full recovery drill are **planned** (SLO milestones in [ROADMAP.md](ROADMAP.md)). Recovery objectives are also summarised in [SERVICE-LEVELS.md](SERVICE-LEVELS.md#6-recovery-objectives-rpo-and-rto).
 
 ## 1. What must be recoverable
 
@@ -9,20 +9,20 @@
 | Application code and configuration | Git repository | Git history on GitHub plus local clones. |
 | Page content, layouts, users, settings | WordPress database | Daily SQL dump taken inside the database container as its root account; the credential stays in the container. Also taken before deploys. |
 | Uploads and media | WordPress content volume | Daily `wp-content` archive of the content volume (the release-owned plugin is excluded; it is rebuilt from Git). |
-| Release artifacts | Versioned release directory | 141-file SHA256 manifest; the prior release is retained on the host. |
+| Release artifacts | Versioned release directory | SHA-256 manifest per release (latest: 129/129 files matched on the server); the prior release is retained on the host. |
 | Routing configuration | Project-scoped Caddy site file | Previous version retained; automatic restore on failed activation. |
 | Secrets | Private credential store (not Git) | Kept in the private recovery record; rotated after incidents. |
 
 ## 2. Evidence to date
 
 - **Daily backup timer (4 December 2026):** `deploy/backup/` installs a systemd service and timer on the server. Each run takes the database dump and the content archive, verifies both, records `SHA256SUMS`, and keeps 7 daily, 4 weekly and 3 monthly copies. The first run succeeded in about 28 seconds.
-- **Off-server restore (4 December 2026):** that backup was copied off the server to the owner's machine and restored into an isolated MySQL container: 68 published pages and 156 valid Elementor layouts; the content archive was readable. The database restore took about 13 seconds. Scope limit: database and archive only, not a full runtime drill.
+- **Off-server restore (4 December 2026):** that backup was copied off the server, its checksums were verified, and it was restored into an isolated MySQL container: 68 published pages and 156 valid Elementor layouts; the content archive was readable. The database restore took about 13 seconds. Scope limit: database and archive only, not a full runtime drill.
 - A fresh SQL + content snapshot was restored on a separate isolated server runtime: 68 published pages and 156 valid Elementor layouts; public interactions, film, MFA and the native editor worked on the restored copy.
 - The production transition saved a database backup before applying the prepared export.
 - Routing rollback to the retained static release is built into activation.
 - Database readiness requires an authenticated TCP query, so a temporary initialization server cannot pass as ready.
 
-## 3. Recovery objectives (proposed)
+## 3. Recovery objectives (targets)
 
 | Scenario | RPO (data loss) | RTO (time to restore) |
 |---|---|---|
@@ -31,7 +31,9 @@
 | Host loss | Last off-site backup (target ≤ 24 h) | 24 hours on replacement infrastructure |
 | CDN/DNS misconfiguration | 0 | 1 hour |
 
-These are proposals. They become commitments only after two consecutive timed drills meet them.
+The daily timer gives an RPO of at most 24 hours for database and content. The RTO figures are targets: the isolated partial restore (68 pages, 156 layouts) is verified, but a **full timed recovery drill is pending**. Targets become commitments only after two consecutive timed drills meet them.
+
+From Stage 2 of the scaling plan ([SCALABILITY-AND-RELIABILITY.md](SCALABILITY-AND-RELIABILITY.md)), a managed database replica reduces the RPO for primary failure to the replication lag, and from Stage 3 public reading continues from the static bundle during an origin or region loss. Replication never replaces backups.
 
 ## 4. Backup policy (target state)
 

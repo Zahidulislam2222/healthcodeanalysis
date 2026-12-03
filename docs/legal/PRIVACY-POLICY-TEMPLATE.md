@@ -1,8 +1,8 @@
 # Privacy policy: launch template
 
-> **TEMPLATE. Not in force. Not legal advice.** Complete every `[BRACKETED]` field, delete the sections for features you have not enabled, and have a qualified lawyer review it for your jurisdictions before publishing. The live demonstration notice is maintained separately in [`public-notices.json`](../../wordpress-native/data/public-notices.json).
+> **TEMPLATE. Not in force. Not legal advice.** Complete every `[BRACKETED]` field, delete the sections for features you have not enabled, and have a qualified lawyer review it for your jurisdictions before publishing. The notice published on the live site today is maintained separately in [`public-notices.json`](../../wordpress-native/data/public-notices.json). Check [LAW-APPLICABILITY.md](LAW-APPLICABILITY.md) for which laws this policy must address.
 >
-> Sections marked **(if enabled)** describe optional features. Keep them out of the published policy until the feature is actually live. In the current demonstration, the site guide and its "Ask AI" answers are live (since 4 December 2026); the other **(if enabled)** features are off.
+> Sections marked **(if enabled)** describe optional features. Keep them out of the published policy until the feature is actually live. On the current site, the site guide and its "Ask AI" answers are live (since 4 December 2026); the other **(if enabled)** features are off.
 
 ---
 

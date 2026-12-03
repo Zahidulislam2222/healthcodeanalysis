@@ -1,5 +1,7 @@
 # Development guide
 
+How to set up, build and test [HealthCode Analysis](../README.md) locally. Architecture: [ARCHITECTURE.md](ARCHITECTURE.md). Every suite and its latest result: [tests/README.md](../tests/README.md).
+
 ## Prerequisites
 
 | Tool | Used for |
@@ -28,7 +30,7 @@ pre-commit install
 | `deploy/shared-vps/` | Static rollback container definition ([README](../deploy/shared-vps/README.md)). |
 | `deploy/backup/` | Daily backup script, systemd service/timer and an example environment file for the server ([backup and DR](BACKUP-AND-DISASTER-RECOVERY.md)). |
 | `docker/` | Original local WordPress stack for the automation toolkit ([README](../docker/README.md)). |
-| `configs/` | Customer configuration template for the V1 automation toolkit (legacy), and `seo-drafts.json` for the SEO draft generator (current). |
+| `configs/` | Customer configuration template and a test customer fixture (`test-customer-demo.json`) for the V1 automation toolkit (legacy), and `seo-drafts.json` for the SEO draft generator (current). |
 | `tests/` | Committed automated test suites ([tests/README.md](../tests/README.md)). |
 | `docs/` | Public documentation ([index](README.md)). |
 
@@ -102,10 +104,13 @@ python wordpress-native/scripts/capacity_model.py wordpress-native/data/capacity
 Run all of these before opening a pull request. Report any gate you could not run; don't skip it silently.
 
 ```bash
-# Every committed offline suite (12 suites); prints one summary line per suite
+# Every committed offline suite (12 suites, 427 checks); prints one summary line per suite
 bash scripts/run-all-tests.sh
-bash scripts/run-coverage.sh      # coverage floors: V1 toolkit 55%, total ratchet
+bash scripts/run-coverage.sh      # coverage floors: V1 toolkit 55% (65% measured), total ratchet 54% (55% measured)
 node --check frontend/scripts/app.mjs
+
+# All pre-commit hooks: Gitleaks, Bandit, Semgrep (WSL bridge when installed), Ruff, hygiene
+pre-commit run --all-files
 
 # Lint, types, security
 ruff check scripts/ tests/ wordpress-native/scripts

@@ -22,7 +22,7 @@ These are engineering checks (11 motion/accessibility states and 13 interaction 
 
 - No manual screen-reader testing (NVDA, JAWS, VoiceOver, TalkBack) has been recorded.
 - No testing on physical mobile devices or non-Chromium browsers has been recorded.
-- Imported demonstration articles may contain images without meaningful alternative text.
+- Imported library articles, which have not yet completed editorial verification, may contain images without meaningful alternative text.
 - Colour contrast of every imported content block has not been audited.
 
 ## Roadmap
@@ -35,6 +35,6 @@ These are engineering checks (11 motion/accessibility states and 13 interaction 
 
 ## Feedback
 
-`[OPERATOR ACCESSIBILITY CONTACT — required before commercial launch]`. For the demonstration, open an issue using the repository's issue tracker.
+`[OPERATOR ACCESSIBILITY CONTACT — required before commercial launch]`. Until a legal operator and contact are named (a pending owner decision), open an issue using the repository's issue tracker.
 
-Legal context: the ADA (per DOJ web guidance), and the European Accessibility Act for covered services. See [COMPLIANCE-REGISTER.md](COMPLIANCE-REGISTER.md).
+Legal context: the ADA (per DOJ web guidance), and the European Accessibility Act for covered services. See [LAW-APPLICABILITY.md](LAW-APPLICABILITY.md) and [COMPLIANCE-REGISTER.md](COMPLIANCE-REGISTER.md).

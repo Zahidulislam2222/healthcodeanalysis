@@ -1,6 +1,6 @@
 # Terms of use: launch template
 
-> **TEMPLATE. Not in force. Not legal advice.** Complete the `[BRACKETED]` fields, remove the sections for features you have not enabled, and have a qualified lawyer review it. Consumer-protection law in some countries limits or overrides disclaimers and liability limits. The live demonstration terms are maintained in [`public-notices.json`](../../wordpress-native/data/public-notices.json).
+> **TEMPLATE. Not in force. Not legal advice.** Complete the `[BRACKETED]` fields, remove the sections for features you have not enabled, and have a qualified lawyer review it. Consumer-protection law in some countries limits or overrides disclaimers and liability limits. The terms published on the live site today are maintained in [`public-notices.json`](../../wordpress-native/data/public-notices.json).
 
 ---
 
@@ -17,7 +17,7 @@ The Site publishes information about medical technology and digital health, and 
 
 ## 3. Educational tools
 
-Tool outputs are for education only and have not been validated for clinical use. Use fictional or non-sensitive data. Do not enter identifiable patient information.
+The tools are educational tools, not medical devices. Their outputs are for education only and have not been clinically validated. Use fictional or non-sensitive data. Do not enter identifiable patient information.
 
 ## 4. Acceptable use
 
